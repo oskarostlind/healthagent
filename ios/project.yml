@@ -1,0 +1,57 @@
+name: Healthagent
+options:
+  bundleIdPrefix: se.oskarostlind
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: YB37882LDC
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Healthagent:
+    type: application
+    platform: iOS
+    sources:
+      - path: Healthagent
+    info:
+      path: Healthagent/Info.plist
+      properties:
+        CFBundleDisplayName: Healthagent
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSHealthShareUsageDescription: "Healthagent läser din hälso- och träningsdata och skickar den till din privata server så att Claude kan svara på frågor om den."
+        NSHealthUpdateUsageDescription: "Healthagent skriver aldrig till Hälsa."
+        UIBackgroundModes: [fetch, processing]
+        BGTaskSchedulerPermittedIdentifiers: [se.oskarostlind.healthagent.refresh]
+        HAServerURL: $(HA_SERVER_URL)
+        HAIngestToken: $(HA_INGEST_TOKEN)
+    entitlements:
+      path: Healthagent/Healthagent.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.healthkit.background-delivery: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: se.oskarostlind.healthagent
+        PRODUCT_NAME: Healthagent
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        HA_SERVER_URL: "https://healthagent.vercel.app"
+        HA_INGEST_TOKEN: ""
+        ENABLE_USER_SCRIPT_SANDBOXING: true
+schemes:
+  Healthagent:
+    build:
+      targets:
+        Healthagent: all
+    archive:
+      config: Release

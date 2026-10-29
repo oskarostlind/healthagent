@@ -1,0 +1,213 @@
+# Bygger iOS-appen (ios/, SwiftUI via XcodeGen) och laddar upp den till TestFlight.
+# Samma upplägg som fiskeappen: signering via App Store Connect API (ci/signing.py), inga certifikat i repot.
+#
+# Secrets (repo → Settings → Secrets and variables → Actions):
+#   ASC_KEY_ID      Key ID för App Store Connect API-nyckeln (roll Admin)
+#   ASC_ISSUER_ID   Issuer ID
+#   ASC_KEY_P8      Hela innehållet i AuthKey_<id>.p8
+#   HA_INGEST_TOKEN Samma värde som INGEST_TOKEN i Vercel (bakas in i appen)
+#
+# Build-nummer = github.run_number. Loggar pushas till grenen ci-logs.
+name: iOS → TestFlight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "ci/**"
+      - ".github/workflows/ios-testflight.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  BUNDLE_ID: se.oskarostlind.healthagent
+  TEAM_ID: YB37882LDC
+  HA_SERVER_URL: https://healthagent.vercel.app
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Finns secrets?
+        id: secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          HA_INGEST_TOKEN: ${{ secrets.HA_INGEST_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs"
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ASC-secrets saknas — bygger men laddar inte upp." | tee "$RUNNER_TEMP/logs/secrets.log"
+          fi
+          [ -n "$HA_INGEST_TOKEN" ] || echo "::warning::HA_INGEST_TOKEN saknas — token får skrivas in i appen." | tee -a "$RUNNER_TEMP/logs/secrets.log"
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Generera Xcode-projekt
+        working-directory: ios
+        run: |
+          set -o pipefail
+          which xcodegen || brew install xcodegen
+          xcodegen generate 2>&1 | tee "$RUNNER_TEMP/logs/xcodegen.log"
+
+      - name: API-nyckel
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
+
+      # Apple Distribution-certifikat + App Store-profil via API:t (ci/signing.py).
+      # Certifikatet sparas krypterat på grenen ci-signing och återanvänds tills det går ut.
+      - name: Signering
+        if: steps.secrets.outputs.ok == 'true'
+        timeout-minutes: 5
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          OUT_DIR: ${{ runner.temp }}/signing-out
+          SIGNING_DIR: ${{ runner.temp }}/ci-signing
+        run: |
+          set -o pipefail
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography
+          remote="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch ci-signing "$remote" "$SIGNING_DIR" 2>/dev/null || mkdir -p "$SIGNING_DIR"
+          python3 ci/signing.py 2>&1 | tee "$RUNNER_TEMP/logs/signing.log"
+          set -a; . "$OUT_DIR/env"; set +a
+          if [ -f "$OUT_DIR/SIGNING_CHANGED" ]; then
+            ( cd "$SIGNING_DIR"
+              [ -d .git ] || { git init -q -b ci-signing; git remote add origin "$remote"; }
+              echo "Krypterat Apple Distribution-certifikat för CI. Nyckeln härleds ur secret ASC_KEY_P8. Se ci/signing.py." > README.md
+              printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+              git add -A
+              git -c "user.name=github-actions[bot]" -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" commit -qm "signing: nytt certifikat"
+              git push -q origin HEAD:ci-signing )
+            echo "[signing] sparat på grenen ci-signing" | tee -a "$RUNNER_TEMP/logs/signing.log"
+          fi
+          KC="$RUNNER_TEMP/ha.keychain-db"; KCP="$(openssl rand -hex 16)"
+          security create-keychain -p "$KCP" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCP" "$KC"
+          security import "$P12_PATH" -P "$P12_PASS" -A -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KC" | tee -a "$RUNNER_TEMP/logs/signing.log"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/"
+          echo "KEYCHAIN_PATH=$KC" >> "$GITHUB_ENV"
+          # Entitlements som profilen inte täcker tas bort (annars fallerar signeringen).
+          security cms -D -i "$PROFILE_PATH" > "$RUNNER_TEMP/profile.plist"
+          /usr/libexec/PlistBuddy -c "Print :Entitlements" "$RUNNER_TEMP/profile.plist" | tee -a "$RUNNER_TEMP/logs/signing.log"
+          ENT=ios/Healthagent/Healthagent.entitlements
+          for key in com.apple.developer.healthkit.background-delivery com.apple.developer.healthkit.access; do
+            if ! /usr/libexec/PlistBuddy -c "Print :Entitlements:$key" "$RUNNER_TEMP/profile.plist" >/dev/null 2>&1; then
+              /usr/libexec/PlistBuddy -c "Delete :$key" "$ENT" 2>/dev/null && echo "[signing] tog bort $key (finns inte i profilen)" | tee -a "$RUNNER_TEMP/logs/signing.log" || true
+            fi
+          done
+
+      - name: Arkivera
+        timeout-minutes: 25
+        env:
+          HA_INGEST_TOKEN: ${{ secrets.HA_INGEST_TOKEN }}
+        run: |
+          set -o pipefail
+          xcodebuild -version | tee "$RUNNER_TEMP/logs/archive.log"
+          if [ "${{ steps.secrets.outputs.ok }}" = "true" ]; then
+            SIGN_ARGS=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=Apple Distribution" "PROVISIONING_PROFILE_SPECIFIER=$PROFILE_NAME" OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN_PATH")
+          else
+            SIGN_ARGS=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER=)
+          fi
+          xcodebuild archive \
+            -project ios/Healthagent.xcodeproj \
+            -scheme Healthagent \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Healthagent.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            HA_SERVER_URL="$HA_SERVER_URL" \
+            HA_INGEST_TOKEN="$HA_INGEST_TOKEN" \
+            "${SIGN_ARGS[@]}" \
+            2>&1 | tee -a "$RUNNER_TEMP/logs/archive.log" | grep -E "error:|warning: .*Swift|ARCHIVE (SUCCEEDED|FAILED)|\*\* " || true
+          test -d "$RUNNER_TEMP/Healthagent.xcarchive/Products/Applications/Healthagent.app"
+          codesign -d --entitlements - "$RUNNER_TEMP/Healthagent.xcarchive/Products/Applications/Healthagent.app" 2>&1 | tee -a "$RUNNER_TEMP/logs/archive.log"
+
+      - name: Exportera och ladda upp till App Store Connect
+        if: steps.secrets.outputs.ok == 'true'
+        timeout-minutes: 20
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string></dict>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Healthagent.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/logs/export.log"
+          echo "### Build $BUILD_NUMBER uppladdad till TestFlight" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Städa nycklar
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/keys" "$RUNNER_TEMP/signing-out"
+          [ -n "$KEYCHAIN_PATH" ] && security delete-keychain "$KEYCHAIN_PATH" || true
+
+      - name: Publicera loggar till ci-logs
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf ci-logs
+          remote="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git clone -q --depth 1 --branch ci-logs "$remote" ci-logs 2>/dev/null; then cd ci-logs; else
+            mkdir ci-logs && cd ci-logs && git init -q -b ci-logs && git remote add origin "$remote"; fi
+          dir="runs/${BUILD_NUMBER}"
+          mkdir -p "$dir"
+          cp "$RUNNER_TEMP"/logs/*.log "$dir"/ 2>/dev/null || true
+          for f in "$dir"/*.log; do [ -f "$f" ] && tail -c 400000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
+          printf 'run=%s\nbuild=%s\nsha=%s\nstatus=%s\nsecrets=%s\n' "${{ github.run_id }}" "$BUILD_NUMBER" "${{ github.sha }}" "$JOB_STATUS" "${{ steps.secrets.outputs.ok }}" > "$dir/STATUS"
+          cp "$dir/STATUS" LATEST
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          git add -A
+          git -c "user.name=github-actions[bot]" -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" commit -qm "logs run ${BUILD_NUMBER}"
+          for i in 1 2 3; do git push -q origin HEAD:ci-logs && break; git pull -q --rebase origin ci-logs || true; done
