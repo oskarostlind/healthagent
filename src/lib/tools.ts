@@ -1,0 +1,292 @@
+/**
+ * MCP-verktygen som Claude ser. Allt är läsande.
+ * Datum är lokala dagar (Europe/Stockholm) som YYYY-MM-DD.
+ */
+import { ensureSchema, sql } from "./db";
+
+type Args = Record<string, unknown>;
+type Tool = {
+  name: string;
+  title: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  run: (args: Args) => Promise<unknown>;
+};
+
+const TZ = "Europe/Stockholm";
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function today(): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function addDays(d: string, n: number): string {
+  const t = new Date(d + "T12:00:00Z");
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
+function range(args: Args, defaultDays: number): { from: string; to: string } {
+  const to = typeof args.to === "string" && DAY_RE.test(args.to) ? args.to : today();
+  const from = typeof args.from === "string" && DAY_RE.test(args.from) ? args.from : addDays(to, -(defaultDays - 1));
+  if (from > to) throw new Error("from måste vara <= to");
+  return { from, to };
+}
+function int(v: unknown, def: number, min: number, max: number): number {
+  const x = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+  return Number.isFinite(x) ? Math.min(max, Math.max(min, Math.round(x))) : def;
+}
+function round(v: unknown): unknown {
+  if (typeof v === "number") return Math.round(v * 100) / 100;
+  if (v instanceof Date) return v.toISOString();
+  return v;
+}
+function clean<T extends Record<string, unknown>>(rows: T[]): Record<string, unknown>[] {
+  return rows.map((r) => {
+    const o: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(r)) if (v !== null && v !== undefined) o[k] = round(v);
+    return o;
+  });
+}
+function dayStr(v: unknown): string {
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  return String(v).slice(0, 10);
+}
+
+const dateProps = {
+  from: { type: "string", description: "Första dag, YYYY-MM-DD (lokal tid)." },
+  to: { type: "string", description: "Sista dag, YYYY-MM-DD. Standard: idag." },
+};
+
+const OVERVIEW_METRICS = [
+  "steps",
+  "active_energy_kcal",
+  "exercise_min",
+  "stand_min",
+  "distance_walking_running_km",
+  "resting_heart_rate_bpm",
+  "hrv_sdnn_ms_avg",
+  "heart_rate_bpm_avg",
+  "heart_rate_bpm_max",
+  "vo2max",
+  "body_mass_kg",
+];
+
+export const TOOLS: Tool[] = [
+  {
+    name: "get_sync_status",
+    title: "Synkstatus",
+    description:
+      "Visar när telefonen senast skickade hälsodata och vilket datumintervall som finns. Använd för att veta hur färsk datan är.",
+    inputSchema: { type: "object", properties: {} },
+    async run() {
+      const q = sql();
+      const [last] = await q.query(`SELECT at, device, app_build, reason, metrics, workouts, nights FROM sync_log ORDER BY at DESC LIMIT 1`);
+      const [span] = await q.query(`SELECT min(day) AS first_day, max(day) AS last_day, count(DISTINCT day) AS days FROM daily_metrics`);
+      const [w] = await q.query(`SELECT count(*)::int AS workouts, max(start_at) AS latest_workout FROM workouts`);
+      const [s] = await q.query(`SELECT count(*)::int AS nights, max(night) AS latest_night FROM sleep_nights`);
+      return {
+        now: new Date().toISOString(),
+        last_sync: last ? clean([last])[0] : null,
+        daily_metrics: span?.first_day ? { first_day: dayStr(span.first_day), last_day: dayStr(span.last_day), days: Number(span.days) } : null,
+        workouts: clean([w])[0],
+        sleep: s?.latest_night ? { nights: s.nights, latest_night: dayStr(s.latest_night) } : { nights: 0 },
+      };
+    },
+  },
+  {
+    name: "get_overview",
+    title: "Översikt per dag",
+    description:
+      "Kompakt dag-för-dag-översikt: steg, aktiva kalorier, träningsminuter, vilopuls, HRV, puls, sömn och antal pass. Bra startpunkt för frågor som 'hur har veckan varit?'.",
+    inputSchema: {
+      type: "object",
+      properties: { days: { type: "integer", description: "Antal dagar bakåt från idag (1–90). Standard 7.", minimum: 1, maximum: 90 }, ...dateProps },
+    },
+    async run(args) {
+      const { from, to } = range(args, int(args.days, 7, 1, 90));
+      const q = sql();
+      const metrics = await q.query(
+        `SELECT day, metric, value FROM daily_metrics WHERE day BETWEEN $1 AND $2 AND metric = ANY($3) ORDER BY day`,
+        [from, to, OVERVIEW_METRICS]
+      );
+      const sleep = await q.query(
+        `SELECT night, asleep_min, deep_min, rem_min, awake_min FROM sleep_nights WHERE night BETWEEN $1 AND $2`,
+        [from, to]
+      );
+      const workouts = await q.query(
+        `SELECT (start_at AT TIME ZONE '${TZ}')::date AS day, activity, round(duration_s/60) AS min, round(distance_m/1000.0, 2) AS km
+           FROM workouts WHERE (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2 ORDER BY start_at`,
+        [from, to]
+      );
+      const days = new Map<string, Record<string, unknown>>();
+      for (let d = from; d <= to; d = addDays(d, 1)) days.set(d, { day: d });
+      for (const r of metrics) days.get(dayStr(r.day))![r.metric as string] = round(r.value);
+      for (const r of sleep) {
+        const o = days.get(dayStr(r.night));
+        if (o) {
+          o.sleep_h = round(Number(r.asleep_min) / 60);
+          if (r.deep_min != null) o.sleep_deep_min = round(r.deep_min);
+          if (r.rem_min != null) o.sleep_rem_min = round(r.rem_min);
+        }
+      }
+      for (const r of workouts) {
+        const o = days.get(dayStr(r.day));
+        if (o) ((o.workouts ??= []) as unknown[]).push(clean([{ activity: r.activity, min: r.min, km: r.km }])[0]);
+      }
+      return { from, to, units: "steg, kcal, min, km, bpm, ms, ml/kg/min, kg; sleep_h = sovtid i timmar (natten som slutar den dagen)", days: [...days.values()] };
+    },
+  },
+  {
+    name: "list_metrics",
+    title: "Tillgängliga mått",
+    description: "Listar alla dagliga mått som finns i databasen med enhet, första/sista dag och antal dagar. Använd för att hitta rätt metric-namn.",
+    inputSchema: { type: "object", properties: {} },
+    async run() {
+      const rows = await sql().query(
+        `SELECT metric, max(unit) AS unit, min(day) AS first_day, max(day) AS last_day, count(*)::int AS days
+           FROM daily_metrics GROUP BY metric ORDER BY metric`
+      );
+      return rows.map((r) => ({ ...r, first_day: dayStr(r.first_day), last_day: dayStr(r.last_day) }));
+    },
+  },
+  {
+    name: "get_daily_metrics",
+    title: "Dagliga mått",
+    description:
+      "Hämtar dagliga värden för valda mått i ett datumintervall (en rad per dag). Summamått (steg, kalorier, distans, minuter) är dagssummor; mått som slutar på _avg/_min/_max är dagsstatistik. Utan 'metrics' returneras alla mått.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...dateProps,
+        metrics: { type: "array", items: { type: "string" }, description: "Metric-namn från list_metrics, t.ex. ['steps','resting_heart_rate_bpm']." },
+      },
+    },
+    async run(args) {
+      const { from, to } = range(args, 14);
+      const metrics = Array.isArray(args.metrics) ? args.metrics.map(String) : null;
+      const rows = await sql().query(
+        metrics
+          ? `SELECT day, metric, value, unit FROM daily_metrics WHERE day BETWEEN $1 AND $2 AND metric = ANY($3) ORDER BY day, metric`
+          : `SELECT day, metric, value, unit FROM daily_metrics WHERE day BETWEEN $1 AND $2 ORDER BY day, metric`,
+        metrics ? [from, to, metrics] : [from, to]
+      );
+      const units: Record<string, string> = {};
+      const days = new Map<string, Record<string, unknown>>();
+      for (const r of rows) {
+        const d = dayStr(r.day);
+        if (!days.has(d)) days.set(d, { day: d });
+        days.get(d)![r.metric as string] = round(r.value);
+        units[r.metric as string] = r.unit as string;
+      }
+      return { from, to, units, days: [...days.values()] };
+    },
+  },
+  {
+    name: "get_metric_trend",
+    title: "Trend för ett mått",
+    description:
+      "Aggregerar ett mått per dag, vecka eller månad (medel, min, max, summa, antal dagar). Bra för trender som 'vilopuls senaste halvåret per vecka'.",
+    inputSchema: {
+      type: "object",
+      required: ["metric"],
+      properties: {
+        metric: { type: "string", description: "Metric-namn från list_metrics." },
+        bucket: { type: "string", enum: ["day", "week", "month"], description: "Standard: week." },
+        ...dateProps,
+      },
+    },
+    async run(args) {
+      const metric = String(args.metric ?? "");
+      const bucket = ["day", "week", "month"].includes(String(args.bucket)) ? String(args.bucket) : "week";
+      const { from, to } = range(args, 180);
+      const rows = await sql().query(
+        `SELECT date_trunc('${bucket}', day)::date AS period, avg(value) AS avg, min(value) AS min, max(value) AS max,
+                sum(value) AS sum, count(*)::int AS days, max(unit) AS unit
+           FROM daily_metrics WHERE metric = $1 AND day BETWEEN $2 AND $3 GROUP BY 1 ORDER BY 1`,
+        [metric, from, to]
+      );
+      return { metric, bucket, from, to, rows: clean(rows.map((r) => ({ ...r, period: dayStr(r.period) }))) };
+    },
+  },
+  {
+    name: "list_workouts",
+    title: "Träningspass",
+    description:
+      "Listar träningspass (från Apple Watch/Hälsa) med typ, start, längd, distans, kalorier, snitt-/maxpuls, höjdmeter, effekt och tempo. Tider i lokal tid.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...dateProps,
+        activity: { type: "string", description: "Filtrera på typ, t.ex. 'running', 'walking', 'cycling', 'strength'." },
+        limit: { type: "integer", minimum: 1, maximum: 500, description: "Max antal, standard 100." },
+      },
+    },
+    async run(args) {
+      const { from, to } = range(args, 30);
+      const limit = int(args.limit, 100, 1, 500);
+      const activity = typeof args.activity === "string" && args.activity ? `%${args.activity.toLowerCase()}%` : null;
+      const rows = await sql().query(
+        `SELECT id, activity, to_char(start_at AT TIME ZONE '${TZ}', 'YYYY-MM-DD HH24:MI') AS start_local,
+                round(duration_s/60.0, 1) AS duration_min, round(distance_m/1000.0, 2) AS distance_km,
+                active_kcal, avg_hr, max_hr, elevation_m, avg_power_w,
+                CASE WHEN distance_m > 0 AND activity IN ('running','walking','hiking') THEN
+                  to_char(make_interval(secs => duration_s / (distance_m/1000.0)), 'MI:SS') END AS pace_per_km,
+                CASE WHEN avg_speed_mps > 0 THEN round((avg_speed_mps*3.6)::numeric, 1) END AS avg_speed_kmh,
+                indoor, source
+           FROM workouts
+          WHERE (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
+            AND ($3::text IS NULL OR lower(activity) LIKE $3)
+          ORDER BY start_at DESC LIMIT $4`,
+        [from, to, activity, limit]
+      );
+      return { from, to, count: rows.length, workouts: clean(rows) };
+    },
+  },
+  {
+    name: "get_sleep",
+    title: "Sömn",
+    description:
+      "Sömn per natt (natten räknas till dagen man vaknar): sovtid, tid i säng, kärn-/djup-/REM-sömn och vaken tid i minuter, samt läggdags/uppvakning i lokal tid.",
+    inputSchema: { type: "object", properties: { ...dateProps } },
+    async run(args) {
+      const { from, to } = range(args, 14);
+      const rows = await sql().query(
+        `SELECT night, to_char(start_at AT TIME ZONE '${TZ}', 'HH24:MI') AS bedtime, to_char(end_at AT TIME ZONE '${TZ}', 'HH24:MI') AS wake,
+                in_bed_min, asleep_min, core_min, deep_min, rem_min, awake_min, source
+           FROM sleep_nights WHERE night BETWEEN $1 AND $2 ORDER BY night`,
+        [from, to]
+      );
+      return { from, to, nights: clean(rows.map((r) => ({ ...r, night: dayStr(r.night) }))) };
+    },
+  },
+  {
+    name: "query_sql",
+    title: "Läsande SQL",
+    description: `Kör en egen läsande SQL-fråga (PostgreSQL, read-only, max 500 rader, 8 s) för analyser som de andra verktygen inte täcker.
+Tabeller:
+- daily_metrics(day date, metric text, value float8, unit text) — en rad per dag och mått
+- workouts(id, activity, start_at timestamptz, end_at, duration_s, distance_m, active_kcal, avg_hr, max_hr, elevation_m, avg_power_w, avg_speed_mps, indoor, source)
+- sleep_nights(night date, start_at, end_at, in_bed_min, asleep_min, core_min, deep_min, rem_min, awake_min, source)
+- sync_log(at, device, app_build, reason, metrics, workouts, nights)
+Använd AT TIME ZONE 'Europe/Stockholm' för lokal tid.`,
+    inputSchema: { type: "object", required: ["sql"], properties: { sql: { type: "string", description: "En SELECT-fråga." } } },
+    async run(args) {
+      const text = String(args.sql ?? "").trim().replace(/;+\s*$/, "");
+      if (!/^(select|with)\b/i.test(text)) throw new Error("Endast SELECT/WITH-frågor.");
+      if (text.includes(";")) throw new Error("En fråga åt gången.");
+      const q = sql();
+      const res = await q.transaction(
+        [q.query("SET LOCAL statement_timeout = 8000"), q.query(`SELECT * FROM (${text}) AS _q LIMIT 501`)],
+        { readOnly: true }
+      );
+      const rows = res[1] as Record<string, unknown>[];
+      return { rows: clean(rows.slice(0, 500)), truncated: rows.length > 500 };
+    },
+  },
+];
+
+export async function callTool(name: string, args: Args) {
+  const tool = TOOLS.find((t) => t.name === name);
+  if (!tool) throw new Error(`Okänt verktyg: ${name}`);
+  await ensureSchema();
+  return tool.run(args ?? {});
+}
