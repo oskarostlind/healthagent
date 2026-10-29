@@ -29,7 +29,7 @@ permissions:
 env:
   BUNDLE_ID: se.oskarostlind.healthagent
   TEAM_ID: YB37882LDC
-  HA_SERVER_URL: https://healthagent.vercel.app
+  HA_SERVER_URL: https://healthagent-oskar-ostlinds-projects.vercel.app
 
 jobs:
   testflight:
