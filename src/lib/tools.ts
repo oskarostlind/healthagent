@@ -35,6 +35,7 @@ function int(v: unknown, def: number, min: number, max: number): number {
   return Number.isFinite(x) ? Math.min(max, Math.max(min, Math.round(x))) : def;
 }
 function round(v: unknown): unknown {
+  if (typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) && v.length < 16) v = Number(v);
   if (typeof v === "number") return Math.round(v * 100) / 100;
   if (v instanceof Date) return v.toISOString();
   return v;
@@ -113,7 +114,7 @@ export const TOOLS: Tool[] = [
         [from, to]
       );
       const workouts = await q.query(
-        `SELECT (start_at AT TIME ZONE '${TZ}')::date AS day, activity, round(duration_s/60) AS min, round(distance_m/1000.0, 2) AS km
+        `SELECT (start_at AT TIME ZONE '${TZ}')::date AS day, activity, round((duration_s/60)::numeric) AS min, round((distance_m/1000.0)::numeric, 2) AS km
            FROM workouts WHERE (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2 ORDER BY start_at`,
         [from, to]
       );
@@ -226,7 +227,7 @@ export const TOOLS: Tool[] = [
       const activity = typeof args.activity === "string" && args.activity ? `%${args.activity.toLowerCase()}%` : null;
       const rows = await sql().query(
         `SELECT id, activity, to_char(start_at AT TIME ZONE '${TZ}', 'YYYY-MM-DD HH24:MI') AS start_local,
-                round(duration_s/60.0, 1) AS duration_min, round(distance_m/1000.0, 2) AS distance_km,
+                round((duration_s/60.0)::numeric, 1) AS duration_min, round((distance_m/1000.0)::numeric, 2) AS distance_km,
                 active_kcal, avg_hr, max_hr, elevation_m, avg_power_w,
                 CASE WHEN distance_m > 0 AND activity IN ('running','walking','hiking') THEN
                   to_char(make_interval(secs => duration_s / (distance_m/1000.0)), 'MI:SS') END AS pace_per_km,
