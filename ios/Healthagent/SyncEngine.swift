@@ -163,9 +163,10 @@ actor SyncEngine {
         var offset = 0
         repeat {
             let chunk = Array(metrics[offset..<min(offset + chunkSize, metrics.count)])
-            let first = offset == 0
+            // Pass och sömn skickas med sista anropet, så att sync_log:s senaste rad visar hela synken.
+            let last = offset + chunkSize >= metrics.count
             let payload = Payload(device: device, appBuild: build, reason: reason, metrics: chunk,
-                                  workouts: first ? workouts : [], sleep: first ? sleep : [])
+                                  workouts: last ? workouts : [], sleep: last ? sleep : [])
             let r = try await post(payload, to: url, token: token)
             total.metrics += r.metrics
             total.workouts += r.workouts
@@ -295,7 +296,8 @@ actor SyncEngine {
         // natt → källa → summor. Natten räknas till dagen man vaknar.
         var nights: [String: [String: SleepAcc]] = [:]
         for s in samples {
-            let night = Fmt.day(s.endDate)
+            // +6 h: ett pass som slutar 23:55 hör till natten som slutar nästa morgon, en tupplur 15:00 till samma dag.
+            let night = Fmt.day(s.endDate.addingTimeInterval(6 * 3600))
             guard night >= firstNight else { continue }
             let source = s.sourceRevision.source.bundleIdentifier
             var acc = nights[night]?[source] ?? SleepAcc(name: s.sourceRevision.source.name)
