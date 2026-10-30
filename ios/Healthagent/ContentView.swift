@@ -34,6 +34,9 @@ struct MainView: View {
                         }
     }
 
+    /// Täckande navigationsfält bara på de scrollade skärmdumparna.
+    static let solidBar = Demo.screen == "chatgpt" || Demo.screen == "prompts"
+
     static let prompts = [
         "Hur har min sömn varit den här veckan jämfört med förra?",
         "Visa min löpvolym per vecka de senaste tre månaderna.",
@@ -185,8 +188,9 @@ struct MainView: View {
             }
             }
             .navigationTitle("Healthagent")
-            .toolbarBackground(Demo.screen == nil ? .automatic : .visible, for: .navigationBar)
-            .toolbarBackground(Demo.screen == nil ? AnyShapeStyle(.bar) : AnyShapeStyle(Color.black), for: .navigationBar)
+            .toolbarBackground(Self.solidBar ? .visible : .automatic, for: .navigationBar)
+            .toolbarBackground(Self.solidBar ? AnyShapeStyle(Color.black) : AnyShapeStyle(.bar), for: .navigationBar)
+            .toolbarColorScheme(Self.solidBar ? .dark : nil, for: .navigationBar)
             .refreshable { await model.sync(days: 7) }
             .confirmationDialog("Radera konto och all data?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Radera allt", role: .destructive) { model.deleteAccount() }
