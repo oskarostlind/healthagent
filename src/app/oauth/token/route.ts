@@ -1,7 +1,7 @@
 /** Token-endpoint: authorization_code (med PKCE) och refresh_token (roterande). */
 import { hash, randomToken, s256, safeEqual } from "@/lib/auth";
 import { ensureSchema, sql } from "@/lib/db";
-import { ACCESS_TTL_S, CORS, REFRESH_TTL_S, SCOPE, validResource } from "@/lib/oauth";
+import { ACCESS_TTL_S, CORS, REFRESH_TTL_S, SCOPE, validResource, verifyClientAssertion } from "@/lib/oauth";
 
 export const runtime = "nodejs";
 
@@ -44,7 +44,13 @@ async function issue(userId: string, clientId: string, scope: string | null, res
 
 export async function POST(req: Request) {
   const p = await params(req);
-  const clientId = clientIdFrom(req, p);
+  let clientId = clientIdFrom(req, p);
+  const assertion = p.get("client_assertion");
+  if (assertion) {
+    const verified = await verifyClientAssertion(req, assertion);
+    if (!verified || (clientId && clientId !== verified)) return error("invalid_client", "Ogiltig client_assertion", 401);
+    clientId = verified;
+  }
   if (!clientId) return error("invalid_client", "client_id saknas", 401);
   const resource = p.get("resource");
   if (!validResource(req, resource)) return error("invalid_target", "Okänd resource");

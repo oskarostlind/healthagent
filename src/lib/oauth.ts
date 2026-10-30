@@ -1,3 +1,4 @@
+import { createRemoteJWKSet, decodeJwt, jwtVerify } from "jose";
 import { baseUrl } from "./auth";
 import { sql } from "./db";
 
@@ -38,7 +39,8 @@ export function authServerMetadata(req: Request) {
     response_modes_supported: ["query"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     code_challenge_methods_supported: ["S256"],
-    token_endpoint_auth_methods_supported: ["none", "client_secret_post", "client_secret_basic"],
+    token_endpoint_auth_methods_supported: ["none", "private_key_jwt", "client_secret_post", "client_secret_basic"],
+    token_endpoint_auth_signing_alg_values_supported: ["RS256", "ES256", "PS256", "EdDSA"],
     scopes_supported: [SCOPE],
     client_id_metadata_document_supported: true,
     authorization_response_iss_parameter_supported: true,
@@ -154,3 +156,38 @@ ul{color:var(--muted);padding-left:20px;margin:12px 0}li{margin:4px 0}
 }
 
 export const LOGO_SVG = `<div class="logo"><svg width="30" height="30" viewBox="0 0 30 30"><polyline points="2,16 9,16 11.5,10 14,21 17,6 20,18 22,16 28,16" fill="none" stroke="#ff5c6c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></div>`;
+
+/**
+ * private_key_jwt (RFC 7523): klienten (t.ex. ChatGPT via CIMD) autentiserar sig med en signerad JWT.
+ * Returnerar client_id om signaturen stämmer mot klientens publicerade JWKS, annars null.
+ */
+export async function verifyClientAssertion(req: Request, assertion: string): Promise<string | null> {
+  let clientId: string;
+  try {
+    const claims = decodeJwt(assertion);
+    if (typeof claims.iss !== "string" || claims.iss !== claims.sub) return null;
+    clientId = claims.iss;
+  } catch {
+    return null;
+  }
+  if (!isMetadataUrl(clientId)) return null;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const res = await fetch(clientId, { signal: ctrl.signal, redirect: "error" });
+    clearTimeout(timer);
+    const doc = (await res.json()) as { jwks_uri?: unknown };
+    const jwksUri = typeof doc.jwks_uri === "string" ? doc.jwks_uri : new URL("/oauth/jwks.json", clientId).toString();
+    if (new URL(jwksUri).origin !== new URL(clientId).origin) return null;
+    const base = issuer(req);
+    await jwtVerify(assertion, createRemoteJWKSet(new URL(jwksUri)), {
+      issuer: clientId,
+      subject: clientId,
+      audience: [base, `${base}/oauth/token`],
+    });
+    return clientId;
+  } catch (e) {
+    console.warn("client assertion rejected", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
