@@ -9,6 +9,9 @@ export default function Support() {
     <Page>
       <h1 style={{ fontSize: 30, margin: "0 0 12px" }}>Support</h1>
 
+      <p style={muted}>
+        Ny användare? Följ <a href="/kom-igang" style={{ color: "#e6edf3" }}>guiden Kom igång</a> steg för steg.
+      </p>
       <h2 style={h2}>Kom igång</h2>
       <ol style={muted}>
         <li>Öppna Healthagent, läs igenom och godkänn hur datan används, och logga in med Apple.</li>
@@ -18,7 +21,7 @@ export default function Support() {
 
       <h2 style={h2}>Koppla till Claude</h2>
       <ol style={muted}>
-        <li>I Claude (webb eller app): Inställningar → Connectors → Lägg till anpassad connector.</li>
+        <li>I Claude (webb eller datorappen): Customize → Connectors → + Add → Add custom connector.</li>
         <li>Namn: Healthagent. URL: adressen som visas i appen under "Koppla till Claude".</li>
         <li>Tryck "Connect" och logga in med samma Apple-ID som i appen.</li>
         <li>Fråga t.ex. "hur har min sömn varit den här veckan?" eller "visa min löpvolym per vecka i höstas".</li>

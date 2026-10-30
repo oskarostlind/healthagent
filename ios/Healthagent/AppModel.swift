@@ -23,6 +23,11 @@ final class AppModel: ObservableObject {
 
     var connectorURL: String { account?.connectorUrl ?? Config.serverURL + "/api/mcp" }
 
+    var setupComplete: Bool {
+        guard let a = account else { return false }
+        return healthRequested && a.days > 0 && a.connections > 0
+    }
+
     func appBecameActive() {
         Task {
             await checkAppleCredential()
@@ -163,6 +168,7 @@ enum Config {
     }
     static let privacyURL = URL(string: serverURL + "/integritet")!
     static let supportURL = URL(string: serverURL + "/support")!
+    static let guideURL = URL(string: serverURL + "/kom-igang")!
 }
 
 enum APIError: LocalizedError {

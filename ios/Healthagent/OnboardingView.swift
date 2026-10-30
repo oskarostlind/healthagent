@@ -39,8 +39,11 @@ struct OnboardingView: View {
                 }
                 .toggleStyle(CheckboxStyle())
 
-                Link("Läs integritetspolicyn", destination: Config.privacyURL)
-                    .font(.subheadline)
+                HStack(spacing: 20) {
+                    Link("Integritetspolicy", destination: Config.privacyURL)
+                    Link("Så kommer du igång", destination: Config.guideURL)
+                }
+                .font(.subheadline)
 
                 SignInWithAppleButton(.signIn) { request in
                     request.requestedScopes = [.email]
