@@ -19,7 +19,8 @@ export default function Support() {
         <li>Appen hämtar ett års historik. Därefter synkar den när du öppnar den och i bakgrunden ungefär en gång i timmen.</li>
       </ol>
 
-      <h2 style={h2}>Koppla till Claude</h2>
+      <h2 style={h2}>Koppla till Claude eller ChatGPT</h2>
+      <p style={muted}>Steg för båda finns i <a href="/kom-igang#steg-4" style={{ color: "#e6edf3" }}>guiden</a>. Kort för Claude:</p>
       <ol style={muted}>
         <li>I Claude (webb eller datorappen): Customize → Connectors → + Add → Add custom connector.</li>
         <li>Namn: Healthagent. URL: adressen som visas i appen under "Koppla till Claude".</li>
@@ -29,15 +30,15 @@ export default function Support() {
 
       <h2 style={h2}>Vanliga frågor</h2>
       <p style={muted}>
-        <strong>Claude ser ingen data.</strong> Kontrollera i appen att senaste synk lyckats och att du loggade in med samma
-        Apple-ID i Claude som i appen.
+        <strong>Claude/ChatGPT ser ingen data.</strong> Kontrollera i appen att senaste synk lyckats och att du loggade in med
+        samma Apple-ID i kopplingen som i appen.
       </p>
       <p style={muted}>
         <strong>Vissa mått saknas.</strong> Öppna Inställningar → Hälsa → Dataåtkomst och enheter → Healthagent och slå på fler
         kategorier, synka sedan historik igen i appen.
       </p>
       <p style={muted}>
-        <strong>Koppla från eller radera.</strong> Ta bort connectorn i Claude för att stoppa åtkomsten. Radera konto och all data
+        <strong>Koppla från eller radera.</strong> Ta bort kopplingen i Claude eller ChatGPT för att stoppa åtkomsten. Radera konto och all data
         under Konto i appen.
       </p>
 

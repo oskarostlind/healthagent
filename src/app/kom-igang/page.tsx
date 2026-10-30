@@ -4,7 +4,7 @@ import { CopyField, CopyPrompt } from "./CopyPrompt";
 
 export const metadata = {
   title: "Kom igång – Healthagent",
-  description: "Steg för steg: installera Healthagent, synka Apple Hälsa och koppla till Claude.",
+  description: "Steg för steg: installera Healthagent, synka Apple Hälsa och koppla till Claude eller ChatGPT.",
 };
 
 const BASE = process.env.PUBLIC_BASE_URL ?? "https://healthagent-oskar-ostlinds-projects.vercel.app";
@@ -53,8 +53,8 @@ export default function Guide() {
     <Page>
       <h1 style={{ fontSize: 32, lineHeight: 1.2, margin: "0 0 8px" }}>Kom igång med Healthagent</h1>
       <p style={muted}>
-        Fem steg, ungefär tio minuter. Du behöver en iPhone (iOS 17 eller senare) och ett Claude-konto. Apple Watch rekommenderas
-        för puls, HRV och sömn.
+        Fem steg, ungefär tio minuter. Du behöver en iPhone (iOS 17 eller senare) och ett konto hos Claude eller ChatGPT (eller
+        båda). Apple Watch rekommenderas för puls, HRV och sömn.
       </p>
 
       <Step n={1} title="Installera appen via TestFlight" time="2 min">
@@ -99,36 +99,54 @@ export default function Guide() {
         <p>Därefter synkar appen själv när du öppnar den och i bakgrunden ungefär en gång i timmen.</p>
       </Step>
 
-      <Step n={4} title="Lägg till connectorn i Claude" time="2 min">
-        <p>Görs i Claude på webben (claude.ai) eller i Claude-appen på datorn. Mobilappen använder sedan samma koppling.</p>
+      <Step n={4} title="Koppla till Claude eller ChatGPT" time="2 min">
+        <p>Adressen är densamma för båda:</p>
+        <div style={{ margin: "4px 0 12px" }}>
+          <CopyField value={`${BASE}/api/mcp`} />
+        </div>
+
+        <h3 id="claude" style={{ color: "#e6edf3", fontSize: 17, margin: "18px 0 4px" }}>Claude</h3>
+        <p>Görs på claude.ai eller i Claude-appen på datorn. Mobilappen använder sedan samma koppling.</p>
         <ol>
           <li>
-            Gå till <strong>Customize → Connectors</strong> och tryck <strong>+ Add</strong> → <strong>Add custom connector</strong>.
+            <strong>Customize → Connectors</strong> → <strong>+ Add</strong> → <strong>Add custom connector</strong>.
           </li>
           <li>
-            Namn: <strong>Healthagent</strong>. URL:
-            <div style={{ margin: "8px 0 4px" }}>
-              <CopyField value={`${BASE}/api/mcp`} />
-            </div>
+            Namn <strong>Healthagent</strong>, klistra in adressen ovan, låt inloggningsvalet vara som Claude föreslår och tryck{" "}
+            <strong>Add</strong>.
           </li>
           <li>
-            Låt inloggningsvalet vara som Claude föreslår och tryck <strong>Add</strong>.
-          </li>
-          <li>
-            Tryck <strong>Connect</strong>. En sida från Healthagent visar vad Claude får läsa – tryck <strong>Logga in med Apple</strong>{" "}
-            med <em>samma Apple-ID</em> som i appen.
+            Tryck <strong>Connect</strong> och sedan <strong>Logga in med Apple</strong> på Healthagent-sidan – med <em>samma Apple-ID</em>{" "}
+            som i appen.
           </li>
         </ol>
-        <p>
-          Claude Free kan ha en egen connector, betalplanerna fler. På Team/Enterprise behöver en administratör lägga till
-          connectorn först.
-        </p>
+        <p>Claude Free kan ha en egen connector. På Team/Enterprise lägger en administratör till den först.</p>
+
+        <h3 id="chatgpt" style={{ color: "#e6edf3", fontSize: 17, margin: "22px 0 4px" }}>ChatGPT</h3>
+        <p>Kräver Plus, Pro, Business, Enterprise eller Edu och görs på chatgpt.com i webbläsaren.</p>
+        <ol>
+          <li>
+            Slå på <strong>Developer mode</strong>: Inställningar → <strong>Apps</strong> (heter ibland Plugins) →{" "}
+            <strong>Advanced settings</strong> → Developer mode. Godkänn varningen.
+          </li>
+          <li>
+            Tryck <strong>Create app</strong> (eller <strong>Add → Add custom MCP server</strong>). Namn <strong>Healthagent</strong>,
+            klistra in adressen ovan och välj autentisering <strong>OAuth</strong>.
+          </li>
+          <li>
+            Logga in med Apple på Healthagent-sidan som öppnas – med <em>samma Apple-ID</em> som i appen.
+          </li>
+          <li>
+            I en ny chatt: välj Healthagent via <strong>+</strong>-menyn (Developer mode) eller skriv <strong>@Healthagent</strong>.
+          </li>
+        </ol>
+        <p>ChatGPTs menyer byter namn ibland – letar du efter "Developer mode" och "MCP" hittar du rätt.</p>
       </Step>
 
-      <Step n={5} title="Fråga Claude" time="direkt">
+      <Step n={5} title="Ställ frågor" time="direkt">
         <p>
-          Starta en ny chatt. Kontrollera under <strong>+ → Connectors</strong> att Healthagent är påslaget, och fråga sedan. Tryck för
-          att kopiera:
+          Starta en ny chatt. I Claude: kontrollera under <strong>+ → Connectors</strong> att Healthagent är påslaget. I ChatGPT: välj
+          Healthagent i chatten. Fråga sedan – tryck för att kopiera:
         </p>
         <div style={{ display: "grid", gap: 8, margin: "8px 0 16px" }}>
           {PROMPTS.map((p) => (
@@ -140,8 +158,8 @@ export default function Guide() {
       <h2 style={{ fontSize: 22, marginTop: 40 }}>Om något inte fungerar</h2>
       <div style={muted}>
         <p>
-          <strong>Claude säger att det inte finns någon data.</strong> Öppna appen och kontrollera "Senast synkad" och "På servern".
-          Logga in i connectorn med samma Apple-ID som i appen (koppla från och anslut igen annars).
+          <strong>AI:n säger att det inte finns någon data.</strong> Öppna appen och kontrollera "Senast synkad" och "På servern".
+          Logga in i kopplingen med samma Apple-ID som i appen (koppla från och anslut igen annars).
         </p>
         <p>
           <strong>Puls, sömn eller träning saknas.</strong> iPhone → Inställningar → Hälsa → Dataåtkomst och enheter → Healthagent →
@@ -152,11 +170,15 @@ export default function Guide() {
           Öppna appen en gång om dagen så är datan alltid färsk.
         </p>
         <p>
-          <strong>"Add custom connector" saknas.</strong> Uppdatera Claude-appen, eller gör det på claude.ai. På jobbkonton (Team) måste
-          en administratör tillåta det.
+          <strong>"Add custom connector" saknas i Claude.</strong> Gör det på claude.ai i webbläsaren. På jobbkonton (Team) måste en
+          administratör tillåta det.
         </p>
         <p>
-          <strong>Sluta dela.</strong> Ta bort connectorn i Claude. Vill du radera allt: Healthagent → Konto → Radera konto och all
+          <strong>Hittar inte Developer mode i ChatGPT.</strong> Funktionen finns bara på webben och inte på gratisplanen. På
+          Business/Enterprise kan en administratör behöva slå på den.
+        </p>
+        <p>
+          <strong>Sluta dela.</strong> Ta bort kopplingen i Claude eller ChatGPT. Vill du radera allt: Healthagent → Konto → Radera konto och all
           data.
         </p>
         <p>

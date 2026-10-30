@@ -1,5 +1,5 @@
 /**
- * MCP-endpoint för Claude: https://<host>/api/mcp
+ * MCP-endpoint för Claude och ChatGPT: https://<host>/api/mcp
  * Kräver OAuth-access-token (Bearer). Utan token: 401 med länk till protected-resource-metadata,
  * så att Claude startar inloggningen (Sign in with Apple) automatiskt.
  */
@@ -13,7 +13,7 @@ function unauthorized(req: Request) {
   const meta = `${baseUrl(req)}/.well-known/oauth-protected-resource`;
   return Response.json(
     { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized" } },
-    { status: 401, headers: { "WWW-Authenticate": `Bearer resource_metadata="${meta}"` } }
+    { status: 401, headers: { "WWW-Authenticate": `Bearer resource_metadata="${meta}", scope="health:read"` } }
   );
 }
 

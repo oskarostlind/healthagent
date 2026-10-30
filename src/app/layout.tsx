@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Healthagent – Apple Hälsa till Claude",
-  description: "Koppla din hälso- och träningsdata från iPhone och Apple Watch till Claude.",
+  title: "Healthagent – Apple Hälsa till Claude och ChatGPT",
+  description: "Koppla din hälso- och träningsdata från iPhone och Apple Watch till Claude och ChatGPT.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

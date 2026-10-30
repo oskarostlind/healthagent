@@ -18,7 +18,7 @@ struct OnboardingView: View {
                 }
                 .padding(.top, 24)
 
-                Text("Din hälsodata från iPhone och Apple Watch, direkt i Claude.")
+                Text("Din hälsodata från iPhone och Apple Watch, direkt i Claude och ChatGPT.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
 
@@ -27,14 +27,14 @@ struct OnboardingView: View {
                           text: "Dagliga sammanställningar av aktivitet, puls, HRV, blodsyre, VO2max m.m., dina träningspass och din sömn – bara de kategorier du godkänner.")
                     Point(icon: "lock.icloud", title: "Lagras på ditt konto i EU",
                           text: "Datan skickas krypterat till Healthagents server (Frankfurt) och kopplas till ditt Apple-ID. Ingen reklam, ingen spårning.")
-                    Point(icon: "sparkles", title: "Delas med Claude när du kopplar den",
-                          text: "När du lägger till Healthagent som connector i Claude kan Claude läsa datan i dina konversationer. Den skickas då till Anthropic, som driver Claude.")
+                    Point(icon: "sparkles", title: "Delas med din AI när du kopplar den",
+                          text: "När du kopplar Healthagent i Claude eller ChatGPT kan den läsa datan i dina konversationer. Den skickas då till Anthropic (Claude) respektive OpenAI (ChatGPT).")
                     Point(icon: "trash", title: "Du bestämmer",
-                          text: "Koppla från i Claude eller radera kontot och all data i appen när du vill.")
+                          text: "Koppla från i Claude/ChatGPT eller radera kontot och all data i appen när du vill.")
                 }
 
                 Toggle(isOn: $consent) {
-                    Text("Jag godkänner att min hälsodata lagras av Healthagent och att Claude (Anthropic) får läsa den när jag kopplar Healthagent i Claude.")
+                    Text("Jag godkänner att min hälsodata lagras av Healthagent och att Claude (Anthropic) eller ChatGPT (OpenAI) får läsa den när jag själv kopplar Healthagent där.")
                         .font(.subheadline)
                 }
                 .toggleStyle(CheckboxStyle())

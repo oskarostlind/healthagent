@@ -1,7 +1,7 @@
 /** Sign in with Apple (webben) postar hit. Verifierar id-token och skickar tillbaka en auktoriseringskod till Claude. */
 import { APPLE_SERVICES_ID, hash, randomToken, upsertUser, verifyAppleToken } from "@/lib/auth";
 import { ensureSchema, sql } from "@/lib/db";
-import { escapeHtml, htmlPage, LOGO_SVG } from "@/lib/oauth";
+import { escapeHtml, htmlPage, issuer, LOGO_SVG } from "@/lib/oauth";
 
 export const runtime = "nodejs";
 
@@ -24,7 +24,9 @@ export async function POST(req: Request) {
   if (!request) return fail("Sessionen har gått ut. Försök koppla connectorn igen från Claude.");
 
   const back = new URL(request.redirect_uri as string);
+  back.searchParams.delete("code");
   if (request.state) back.searchParams.set("state", request.state as string);
+  back.searchParams.set("iss", issuer(req)); // RFC 9207 – ChatGPT kräver iss i varje svar
 
   if (appleError || typeof idToken !== "string") {
     back.searchParams.set("error", "access_denied");
@@ -43,9 +45,9 @@ export async function POST(req: Request) {
   const userId = await upsertUser(identity, new Date());
   const code = randomToken(32);
   await q.query(
-    `INSERT INTO oauth_codes (code_hash, client_id, user_id, redirect_uri, code_challenge, scope, expires_at)
-     VALUES ($1, $2, $3, $4, $5, $6, now() + interval '10 minutes')`,
-    [hash(code), request.client_id, userId, request.redirect_uri, request.code_challenge, request.scope]
+    `INSERT INTO oauth_codes (code_hash, client_id, user_id, redirect_uri, code_challenge, scope, resource, expires_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, now() + interval '10 minutes')`,
+    [hash(code), request.client_id, userId, request.redirect_uri, request.code_challenge, request.scope, request.resource]
   );
   back.searchParams.set("code", code);
   return Response.redirect(back.toString(), 303);

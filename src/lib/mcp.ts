@@ -1,12 +1,13 @@
 /**
- * MCP (Streamable HTTP, JSON-svar utan SSE). Anropas med OAuth-access-token från Claude.
+ * MCP (Streamable HTTP, JSON-svar utan SSE). Anropas med OAuth-access-token från Claude eller ChatGPT.
  */
 import { TOOLS, callTool } from "./tools";
+import { SCOPE } from "./oauth";
 
 const SUPPORTED = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER_INFO = { name: "healthagent", title: "Healthagent – Apple Hälsa", version: "2.0.0" };
+const SERVER_INFO = { name: "healthagent", title: "Healthagent – Apple Hälsa", version: "2.1.0" };
 const INSTRUCTIONS =
-  "Användarens hälsodata från iPhone och Apple Watch (Apple Hälsa), synkad av appen Healthagent. Datum är lokala dagar i Europe/Stockholm. " +
+  "Användarens hälsodata från iPhone och Apple Watch (Apple Hälsa), synkad av appen Healthagent. Svara på samma språk som användaren. Datum är lokala dagar i Europe/Stockholm. " +
   "Börja gärna med get_sync_status eller get_overview. Använd list_metrics för att se vilka mått som finns. Healthagent ger inte medicinska råd.";
 
 export type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method?: string; params?: Record<string, unknown> };
@@ -38,7 +39,10 @@ export async function handleRpc(msg: Rpc, userId: string): Promise<Record<string
           title,
           description,
           inputSchema,
-          annotations: { readOnlyHint: true, openWorldHint: false },
+          annotations: { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+          // ChatGPT (Apps SDK): verktyget kräver OAuth-inloggning.
+          securitySchemes: [{ type: "oauth2", scopes: [SCOPE] }],
+          _meta: { securitySchemes: [{ type: "oauth2", scopes: [SCOPE] }] },
         })),
       });
     case "tools/call": {

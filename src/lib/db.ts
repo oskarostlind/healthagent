@@ -73,6 +73,9 @@ const SCHEMA = [
      expires_at timestamptz NOT NULL,
      created_at timestamptz NOT NULL DEFAULT now()
    )`,
+  `ALTER TABLE oauth_requests ADD COLUMN IF NOT EXISTS resource text`,
+  `ALTER TABLE oauth_codes ADD COLUMN IF NOT EXISTS resource text`,
+  `ALTER TABLE oauth_tokens ADD COLUMN IF NOT EXISTS resource text`,
   `CREATE TABLE IF NOT EXISTS daily_metrics (
      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      day date NOT NULL,

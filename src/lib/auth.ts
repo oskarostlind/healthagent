@@ -87,14 +87,21 @@ export async function userFromAppSession(req: Request): Promise<string | null> {
   return (rows[0]?.user_id as string | undefined) ?? null;
 }
 
-/** OAuth-access-token (Claude) → user_id. */
+/** OAuth-access-token (Claude, ChatGPT) → user_id. Token bundet till en annan resource avvisas. */
 export async function userFromAccessToken(req: Request): Promise<string | null> {
   const token = bearer(req);
   if (!token) return null;
   await ensureSchema();
   const rows = await sql().query(
-    `SELECT user_id FROM oauth_tokens WHERE token_hash = $1 AND kind = 'access' AND expires_at > now()`,
+    `SELECT user_id, resource FROM oauth_tokens WHERE token_hash = $1 AND kind = 'access' AND expires_at > now()`,
     [hash(token)]
   );
-  return (rows[0]?.user_id as string | undefined) ?? null;
+  const row = rows[0];
+  if (!row) return null;
+  if (row.resource) {
+    const base = baseUrl(req);
+    const r = String(row.resource).replace(/\/$/, "");
+    if (r !== base && r !== `${base}/api/mcp`) return null;
+  }
+  return row.user_id as string;
 }

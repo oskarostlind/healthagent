@@ -18,6 +18,7 @@ struct MainView: View {
     @State private var confirmDelete = false
     @State private var copied = false
     @State private var copiedPrompt: String?
+    @State private var assistant: Assistant = .claude
 
     static let prompts = [
         "Hur har min sömn varit den här veckan jämfört med förra?",
@@ -34,7 +35,7 @@ struct MainView: View {
                         Check(done: true, text: "Inloggad med Apple")
                         Check(done: model.healthRequested, text: "Åtkomst till Hälsa")
                         Check(done: (model.account?.days ?? 0) > 0, text: "Historik synkad")
-                        Check(done: (model.account?.connections ?? 0) > 0, text: "Kopplad till Claude")
+                        Check(done: (model.account?.connections ?? 0) > 0, text: "Kopplad till Claude eller ChatGPT")
                         Link(destination: Config.guideURL) {
                             Label("Öppna guiden steg för steg", systemImage: "book")
                         }
@@ -47,7 +48,7 @@ struct MainView: View {
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Ge åtkomst till Hälsa").font(.headline)
-                            Text("Välj \"Slå på alla\" för bäst svar i Claude. Du kan ändra detta senare i Inställningar → Hälsa.")
+                            Text("Välj \"Slå på alla\" för bäst svar. Du kan ändra detta senare i Inställningar → Hälsa.")
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                         Button {
@@ -68,7 +69,7 @@ struct MainView: View {
                     }
                     if let a = model.account {
                         LabeledContent("På servern", value: "\(a.days) dagar · \(a.workouts) pass · \(a.nights) nätter")
-                        LabeledContent("Kopplad till Claude", value: a.connections > 0 ? "Ja" : "Inte än")
+                        LabeledContent("Kopplad till AI", value: a.connections > 0 ? "Ja" : "Inte än")
                     }
                     if !model.status.isEmpty {
                         Text(model.status)
@@ -99,11 +100,15 @@ struct MainView: View {
                 }
 
                 Section {
+                    Picker("AI", selection: $assistant) {
+                        Text("Claude").tag(Assistant.claude)
+                        Text("ChatGPT").tag(Assistant.chatgpt)
+                    }
+                    .pickerStyle(.segmented)
                     VStack(alignment: .leading, spacing: 6) {
-                        Step(n: 1, text: "Öppna Claude på webben (claude.ai) eller i datorappen.")
-                        Step(n: 2, text: "Customize → Connectors → + Add → Add custom connector.")
-                        Step(n: 3, text: "Namn: Healthagent. URL: adressen nedan. Tryck Add.")
-                        Step(n: 4, text: "Tryck Connect och logga in med samma Apple-ID som här.")
+                        ForEach(Array(assistant.steps.enumerated()), id: \.offset) { i, text in
+                            Step(n: i + 1, text: text)
+                        }
                     }
                     .padding(.vertical, 4)
                     Text(model.connectorURL)
@@ -118,10 +123,13 @@ struct MainView: View {
                     ShareLink(item: model.connectorURL) {
                         Label("Dela adress", systemImage: "square.and.arrow.up")
                     }
+                    Link(destination: assistant.guideURL) {
+                        Label("Steg för steg i guiden", systemImage: "book")
+                    }
                 } header: {
-                    Text("Koppla till Claude")
+                    Text("Koppla till din AI")
                 } footer: {
-                    Text("Claude får bara läsa din egen data, och bara när du har loggat in i connectorn. Claude Free kan ha en egen connector. Kopplingen gäller sedan även i Claude-appen på mobilen.")
+                    Text(assistant.footer)
                 }
 
                 Section {
@@ -139,9 +147,9 @@ struct MainView: View {
                         }
                     }
                 } header: {
-                    Text("Fråga Claude")
+                    Text("Exempelfrågor")
                 } footer: {
-                    Text("Tryck för att kopiera. Se till att Healthagent är påslaget under + → Connectors i chatten.")
+                    Text("Tryck för att kopiera. Claude: slå på Healthagent under + → Connectors. ChatGPT: välj Healthagent i chatten.")
                 }
 
                 Section("Konto") {
@@ -163,7 +171,7 @@ struct MainView: View {
                 Button("Radera allt", role: .destructive) { model.deleteAccount() }
                 Button("Avbryt", role: .cancel) {}
             } message: {
-                Text("All hälsodata på servern och alla kopplingar till Claude tas bort direkt. Datan i Apple Hälsa påverkas inte.")
+                Text("All hälsodata på servern och alla kopplingar till Claude och ChatGPT tas bort direkt. Datan i Apple Hälsa påverkas inte.")
             }
         }
     }
@@ -192,5 +200,41 @@ private struct Check: View {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(done ? .green : .secondary)
         }
+    }
+}
+
+enum Assistant: Hashable {
+    case claude, chatgpt
+
+    var steps: [String] {
+        switch self {
+        case .claude:
+            return [
+                "Öppna Claude på webben (claude.ai) eller i datorappen.",
+                "Customize → Connectors → + Add → Add custom connector.",
+                "Namn: Healthagent. URL: adressen nedan. Tryck Add.",
+                "Tryck Connect och logga in med samma Apple-ID som här.",
+            ]
+        case .chatgpt:
+            return [
+                "Öppna chatgpt.com i webbläsaren (Plus, Pro, Business eller Enterprise).",
+                "Inställningar → Apps → Advanced settings → slå på Developer mode.",
+                "Create app: namn Healthagent, URL: adressen nedan, autentisering OAuth.",
+                "Logga in med samma Apple-ID som här. Välj sedan Healthagent i chatten.",
+            ]
+        }
+    }
+
+    var footer: String {
+        switch self {
+        case .claude:
+            return "Claude Free kan ha en egen connector. Kopplingen gäller sedan även i Claude-appen på mobilen."
+        case .chatgpt:
+            return "ChatGPT kräver Developer mode, som bara finns på webben och inte på gratisplanen. Menynamnen kan skilja sig lite."
+        }
+    }
+
+    var guideURL: URL {
+        URL(string: Config.serverURL + (self == .claude ? "/kom-igang#claude" : "/kom-igang#chatgpt"))!
     }
 }

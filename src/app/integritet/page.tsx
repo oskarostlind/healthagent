@@ -8,12 +8,12 @@ export default function Privacy() {
   return (
     <Page>
       <h1 style={{ fontSize: 30, margin: "0 0 4px" }}>Integritetspolicy</h1>
-      <p style={muted}>Senast uppdaterad 30 oktober 2026</p>
+      <p style={muted}>Senast uppdaterad 30 oktober 2026 (lagt till ChatGPT)</p>
 
       <h2 style={h2}>Kort version</h2>
       <ul style={muted}>
         <li>Healthagent läser den hälsodata du själv ger appen tillgång till och lagrar den på ditt konto, i EU.</li>
-        <li>Datan används bara för att Claude ska kunna läsa den när du har kopplat Healthagent till Claude.</li>
+        <li>Datan används bara för att den AI-assistent du kopplar Healthagent till (Claude eller ChatGPT) ska kunna läsa den.</li>
         <li>Ingen reklam, ingen spårning, ingen försäljning av data, ingen delning utöver det som beskrivs här.</li>
         <li>Du kan radera ditt konto och all data när som helst direkt i appen.</li>
       </ul>
@@ -46,18 +46,24 @@ export default function Privacy() {
 
       <h2 style={h2}>Varför och med vilken rättslig grund</h2>
       <p style={muted}>
-        Datan behandlas för att tillhandahålla tjänsten: lagra dina sammanställningar och göra dem läsbara för Claude via
-        Healthagents connector när du har kopplat den. Eftersom hälsodata är en särskild kategori av personuppgifter behandlas den
+        Datan behandlas för att tillhandahålla tjänsten: lagra dina sammanställningar och göra dem läsbara för den AI-assistent
+        (Claude eller ChatGPT) som du själv kopplar Healthagent till. Eftersom hälsodata är en särskild kategori av personuppgifter behandlas den
         med ditt uttryckliga samtycke (GDPR artikel 9.2 a), som du lämnar i appen innan något skickas och när du kopplar
-        connectorn i Claude. Du återkallar samtycket genom att koppla från connectorn i Claude och/eller radera ditt konto i appen.
+        Healthagent i Claude eller ChatGPT. Du återkallar samtycket genom att koppla från i AI-tjänsten och/eller radera ditt konto i
+        appen.
       </p>
 
       <h2 style={h2}>Vem som får tillgång till datan</h2>
       <ul style={muted}>
         <li>
-          <strong>Claude (Anthropic):</strong> när du har kopplat Healthagent i Claude och Claude använder Healthagents verktyg i
-          dina konversationer skickas den efterfrågade datan till Anthropic. Anthropics villkor och integritetspolicy gäller för hur
+          <strong>Claude (Anthropic):</strong> om du kopplar Healthagent i Claude skickas den efterfrågade datan till Anthropic när
+          Claude använder Healthagents verktyg i dina konversationer. Anthropics villkor och integritetspolicy gäller för hur
           Anthropic hanterar den.
+        </li>
+        <li>
+          <strong>ChatGPT (OpenAI):</strong> om du kopplar Healthagent i ChatGPT skickas den efterfrågade datan till OpenAI när
+          ChatGPT använder Healthagents verktyg i dina konversationer. OpenAIs villkor och integritetspolicy gäller för hur OpenAI
+          hanterar den.
         </li>
         <li>
           <strong>Underbiträden för drift:</strong> Vercel (hosting, körs i Frankfurt) och Neon (databas, Frankfurt). Data lagras
@@ -88,7 +94,7 @@ export default function Privacy() {
       </p>
 
       <h2 style={h2}>Inte medicinsk rådgivning</h2>
-      <p style={muted}>Healthagent och Claude ger inga medicinska råd. Kontakta vården vid frågor om din hälsa.</p>
+      <p style={muted}>Healthagent, Claude och ChatGPT ger inga medicinska råd. Kontakta vården vid frågor om din hälsa.</p>
     </Page>
   );
 }

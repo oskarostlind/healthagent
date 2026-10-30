@@ -1,4 +1,5 @@
 import { baseUrl } from "./auth";
+import { sql } from "./db";
 
 export const SCOPE = "health:read";
 export const ACCESS_TTL_S = 24 * 3600;
@@ -10,8 +11,24 @@ export const CORS = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, MCP-Protocol-Version",
 };
 
+/** Issuer = bas-URL utan avslutande snedstreck. Måste matcha exakt i metadata och i iss-parametern (RFC 9207). */
+export function issuer(req: Request): string {
+  return baseUrl(req);
+}
+
+export function mcpResource(req: Request): string {
+  return `${baseUrl(req)}/api/mcp`;
+}
+
+/** resource-parametern (RFC 8707) som klienter (ChatGPT, Claude) skickar. Godkänn MCP-URL:en eller bas-URL:en. */
+export function validResource(req: Request, resource: string | null | undefined): boolean {
+  if (!resource) return true;
+  const r = resource.replace(/\/$/, "");
+  return r === baseUrl(req) || r === mcpResource(req);
+}
+
 export function authServerMetadata(req: Request) {
-  const base = baseUrl(req);
+  const base = issuer(req);
   return {
     issuer: base,
     authorization_endpoint: `${base}/oauth/authorize`,
@@ -23,23 +40,24 @@ export function authServerMetadata(req: Request) {
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none", "client_secret_post", "client_secret_basic"],
     scopes_supported: [SCOPE],
-    service_documentation: `${base}/support`,
+    client_id_metadata_document_supported: true,
+    authorization_response_iss_parameter_supported: true,
+    service_documentation: `${base}/kom-igang`,
   };
 }
 
 export function protectedResourceMetadata(req: Request) {
-  const base = baseUrl(req);
   return {
-    resource: `${base}/api/mcp`,
-    authorization_servers: [base],
+    resource: mcpResource(req),
+    authorization_servers: [issuer(req)],
     scopes_supported: [SCOPE],
     bearer_methods_supported: ["header"],
     resource_name: "Healthagent",
-    resource_documentation: `${base}/support`,
+    resource_documentation: `${issuer(req)}/kom-igang`,
   };
 }
 
-/** Tillåtna redirect-URI:er vid dynamisk registrering: https, eller http mot localhost (utveckling). */
+/** Tillåtna redirect-URI:er: https, eller http mot localhost (utveckling). */
 export function validRedirectUri(uri: string): boolean {
   try {
     const u = new URL(uri);
@@ -49,6 +67,69 @@ export function validRedirectUri(uri: string): boolean {
   } catch {
     return false;
   }
+}
+
+export type OAuthClient = { clientId: string; name: string | null; redirectUris: string[] };
+
+/** Client ID Metadata Document: client_id är en https-URL till klientens metadata (ChatGPT föredrar detta). */
+function isMetadataUrl(clientId: string): boolean {
+  try {
+    const u = new URL(clientId);
+    if (u.protocol !== "https:" || u.pathname === "/" || u.username || u.password) return false;
+    // Inga IP-adresser eller interna namn (SSRF-skydd).
+    if (/^[\d.]+$/.test(u.hostname) || u.hostname.includes(":") || !u.hostname.includes(".")) return false;
+    return !/(^|\.)(localhost|local|internal)$/.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function fetchClientMetadata(clientId: string): Promise<OAuthClient | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const res = await fetch(clientId, { signal: ctrl.signal, redirect: "error", headers: { Accept: "application/json" } });
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (text.length > 20000) return null;
+    const doc = JSON.parse(text) as Record<string, unknown>;
+    if (doc.client_id !== clientId) return null;
+    const uris = Array.isArray(doc.redirect_uris) ? doc.redirect_uris.filter((u): u is string => typeof u === "string") : [];
+    if (!uris.length || !uris.every(validRedirectUri)) return null;
+    const name = typeof doc.client_name === "string" ? doc.client_name.slice(0, 100) : new URL(clientId).hostname;
+    return { clientId, name, redirectUris: uris };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Slår upp en klient: dynamiskt registrerad (DCR) i databasen, eller via metadata-URL (CIMD, cachas i databasen). */
+export async function resolveClient(clientId: string): Promise<OAuthClient | null> {
+  if (!clientId) return null;
+  const q = sql();
+  if (isMetadataUrl(clientId)) {
+    const fresh = await fetchClientMetadata(clientId);
+    if (fresh) {
+      await q.query(
+        `INSERT INTO oauth_clients (client_id, client_name, redirect_uris) VALUES ($1, $2, $3)
+         ON CONFLICT (client_id) DO UPDATE SET client_name = EXCLUDED.client_name, redirect_uris = EXCLUDED.redirect_uris`,
+        [fresh.clientId, fresh.name, fresh.redirectUris]
+      );
+      return fresh;
+    }
+  }
+  const [row] = await q.query(`SELECT client_name, redirect_uris FROM oauth_clients WHERE client_id = $1`, [clientId]);
+  return row ? { clientId, name: row.client_name as string | null, redirectUris: row.redirect_uris as string[] } : null;
+}
+
+/** Visningsnamn och leverantör för samtyckessidan. */
+export function describeClient(client: OAuthClient): { app: string; vendor: string } {
+  const hay = `${client.name ?? ""} ${client.clientId} ${client.redirectUris.join(" ")}`.toLowerCase();
+  if (hay.includes("chatgpt") || hay.includes("openai")) return { app: "ChatGPT", vendor: "OpenAI" };
+  if (hay.includes("claude") || hay.includes("anthropic")) return { app: "Claude", vendor: "Anthropic" };
+  return { app: client.name || "AI-tjänsten", vendor: "tjänstens leverantör" };
 }
 
 export function escapeHtml(s: string): string {
