@@ -1,6 +1,7 @@
 name: Healthagent
 options:
   bundleIdPrefix: se.oskarostlind
+  developmentLanguage: sv
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -20,6 +21,8 @@ targets:
       path: Healthagent/Info.plist
       properties:
         CFBundleDisplayName: Healthagent
+        CFBundleDevelopmentRegion: sv
+        CFBundleLocalizations: [sv]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true

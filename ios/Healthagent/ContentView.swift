@@ -20,6 +20,20 @@ struct MainView: View {
     @State private var copiedPrompt: String?
     @State private var assistant: Assistant = .claude
 
+    private func promptRow(_ prompt: String) -> some View {
+        Button {
+                            UIPasteboard.general.string = prompt
+                            copiedPrompt = prompt
+                        } label: {
+                            HStack(alignment: .top) {
+                                Text(prompt).font(.subheadline).foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: copiedPrompt == prompt ? "checkmark" : "doc.on.doc")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+    }
+
     static let prompts = [
         "Hur har min sömn varit den här veckan jämfört med förra?",
         "Visa min löpvolym per vecka de senaste tre månaderna.",
@@ -135,19 +149,9 @@ struct MainView: View {
                 }
 
                 Section {
-                    Color.clear.frame(height: 0).listRowInsets(EdgeInsets()).id("prompts")
                     ForEach(Self.prompts, id: \.self) { prompt in
-                        Button {
-                            UIPasteboard.general.string = prompt
-                            copiedPrompt = prompt
-                        } label: {
-                            HStack(alignment: .top) {
-                                Text(prompt).font(.subheadline).foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: copiedPrompt == prompt ? "checkmark" : "doc.on.doc")
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
+                        promptRow(prompt)
+                            .id(prompt == Self.prompts.first ? "prompts" : prompt)
                     }
                 } header: {
                     Text("Exempelfrågor")
@@ -172,15 +176,16 @@ struct MainView: View {
                 switch Demo.screen {
                 case "chatgpt":
                     assistant = .chatgpt
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("connect", anchor: .top) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("connect", anchor: UnitPoint(x: 0.5, y: 0.16)) }
                 case "prompts":
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("prompts", anchor: .top) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("prompts", anchor: UnitPoint(x: 0.5, y: 0.16)) }
                 default:
                     break
                 }
             }
             }
             .navigationTitle("Healthagent")
+            .toolbarBackground(Demo.screen == nil ? .automatic : .visible, for: .navigationBar)
             .refreshable { await model.sync(days: 7) }
             .confirmationDialog("Radera konto och all data?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Radera allt", role: .destructive) { model.deleteAccount() }
