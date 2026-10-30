@@ -159,6 +159,22 @@ def bundle_resource_id():
     status, caps = api("GET", f"/bundleIds/{bid}/bundleIdCapabilities?limit=50")
     have = {c["attributes"].get("capabilityType") for c in caps.get("data", [])}
     log(f"capabilities: {sorted(x for x in have if x)}")
+    if "APPLE_ID_AUTH" not in have:
+        status, body = api(
+            "POST",
+            "/bundleIdCapabilities",
+            {
+                "data": {
+                    "type": "bundleIdCapabilities",
+                    "attributes": {
+                        "capabilityType": "APPLE_ID_AUTH",
+                        "settings": [{"key": "APPLE_ID_AUTH_APP_CONSENT", "options": [{"key": "PRIMARY_APP_CONSENT"}]}],
+                    },
+                    "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bid}}},
+                }
+            },
+        )
+        log(f"slog på APPLE_ID_AUTH: {status}" + ("" if status in (200, 201) else f" {json.dumps(body)[:600]}"))
     if "HEALTHKIT" not in have:
         status, body = api(
             "POST",

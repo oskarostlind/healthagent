@@ -51,12 +51,14 @@ private struct Payload: Encodable {
 enum SyncError: LocalizedError {
     case unavailable
     case notConfigured
+    case unauthorized
     case server(Int, String)
 
     var errorDescription: String? {
         switch self {
         case .unavailable: return "Hälsodata finns inte på den här enheten."
-        case .notConfigured: return "Server-URL eller token saknas."
+        case .notConfigured: return "Inte inloggad."
+        case .unauthorized: return "Inloggningen har gått ut."
         case let .server(code, body): return "Servern svarade \(code): \(body.prefix(200))"
         }
     }
@@ -141,9 +143,8 @@ actor SyncEngine {
         running = true
         defer { running = false }
 
-        let base = Config.serverURL.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
-        let token = Config.token
-        guard let url = URL(string: base + "/api/ingest"), !token.isEmpty, base.hasPrefix("http") else {
+        let base = Config.serverURL
+        guard let token = Session.token, let url = URL(string: base + "/api/ingest"), base.hasPrefix("http") else {
             throw SyncError.notConfigured
         }
 
@@ -187,6 +188,7 @@ actor SyncEngine {
         req.httpBody = try JSONEncoder().encode(payload)
         let (data, response) = try await URLSession.shared.data(for: req)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 401 { throw SyncError.unauthorized }
         guard code == 200 else { throw SyncError.server(code, String(data: data, encoding: .utf8) ?? "") }
         return (try? JSONDecoder().decode(SyncResult.self, from: data)) ?? SyncResult()
     }

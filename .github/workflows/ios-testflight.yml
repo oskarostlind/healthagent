@@ -5,7 +5,6 @@
 #   ASC_KEY_ID      Key ID för App Store Connect API-nyckeln (roll Admin)
 #   ASC_ISSUER_ID   Issuer ID
 #   ASC_KEY_P8      Hela innehållet i AuthKey_<id>.p8
-#   HA_INGEST_TOKEN Samma värde som INGEST_TOKEN i Vercel (bakas in i appen)
 #
 # Build-nummer = github.run_number. Loggar pushas till grenen ci-logs. (secrets satta 2026-10-29)
 name: iOS → TestFlight
@@ -46,7 +45,6 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          HA_INGEST_TOKEN: ${{ secrets.HA_INGEST_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/logs"
           if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
@@ -55,7 +53,6 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
             echo "::warning::ASC-secrets saknas — bygger men laddar inte upp." | tee "$RUNNER_TEMP/logs/secrets.log"
           fi
-          [ -n "$HA_INGEST_TOKEN" ] || echo "::warning::HA_INGEST_TOKEN saknas — token får skrivas in i appen." | tee -a "$RUNNER_TEMP/logs/secrets.log"
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -129,8 +126,6 @@ jobs:
 
       - name: Arkivera
         timeout-minutes: 25
-        env:
-          HA_INGEST_TOKEN: ${{ secrets.HA_INGEST_TOKEN }}
         run: |
           set -o pipefail
           xcodebuild -version | tee "$RUNNER_TEMP/logs/archive.log"
@@ -148,7 +143,6 @@ jobs:
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             HA_SERVER_URL="$HA_SERVER_URL" \
-            HA_INGEST_TOKEN="$HA_INGEST_TOKEN" \
             "${SIGN_ARGS[@]}" \
             2>&1 | tee -a "$RUNNER_TEMP/logs/archive.log" | grep -E "error:|warning: .*Swift|ARCHIVE (SUCCEEDED|FAILED)|\*\* " || true
           test -d "$RUNNER_TEMP/Healthagent.xcarchive/Products/Applications/Healthagent.app"

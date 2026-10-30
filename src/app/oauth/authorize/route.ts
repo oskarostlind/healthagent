@@ -46,6 +46,9 @@ export async function GET(req: Request) {
   apple.searchParams.set("state", requestId);
   apple.searchParams.set("nonce", nonce);
 
+  // Apple vill ha "code id_token" med %20, inte +.
+  const appleUrl = apple.toString().replace("response_type=code+id_token", "response_type=code%20id_token");
+
   const who = escapeHtml((client.client_name as string | null) || "Claude");
   return htmlPage(
     "Koppla Healthagent",
@@ -54,7 +57,7 @@ export async function GET(req: Request) {
 <p>Healthagent ger ${who} läsåtkomst till hälsodatan som appen synkat från din iPhone och Apple Watch:</p>
 <ul><li>Dagliga mått: steg, aktivitet, puls, vilopuls, HRV, blodsyre, VO2max m.m.</li><li>Träningspass</li><li>Sömn</li></ul>
 <p>Datan skickas till Anthropic när ${who} använder den i dina konversationer. Du kan när som helst koppla från i Claude eller radera allt i appen.</p>
-<a class="apple" href="${escapeHtml(apple.toString())}"><svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="#000" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4zM11.6 3.1c.7-.9 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>Logga in med Apple</a>
+<a class="apple" href="${escapeHtml(appleUrl)}"><svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path fill="#000" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4zM11.6 3.1c.7-.9 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>Logga in med Apple</a>
 <p class="small">Använd samma Apple-ID som i Healthagent-appen. <a class="link" href="/integritet">Integritetspolicy</a></p>`
   );
 }

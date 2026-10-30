@@ -31,13 +31,13 @@ targets:
         UIBackgroundModes: [fetch, processing]
         BGTaskSchedulerPermittedIdentifiers: [se.oskarostlind.healthagent.refresh]
         HAServerURL: $(HA_SERVER_URL)
-        HAIngestToken: $(HA_INGEST_TOKEN)
     entitlements:
       path: Healthagent/Healthagent.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
         com.apple.developer.healthkit.background-delivery: true
+        com.apple.developer.applesignin: [Default]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: se.oskarostlind.healthagent
@@ -46,7 +46,6 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         HA_SERVER_URL: "https://healthagent-oskar-ostlinds-projects.vercel.app"
-        HA_INGEST_TOKEN: ""
         ENABLE_USER_SCRIPT_SANDBOXING: true
 schemes:
   Healthagent:
