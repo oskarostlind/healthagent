@@ -29,6 +29,7 @@ struct MainView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 if !model.setupComplete {
                     Section {
@@ -105,6 +106,7 @@ struct MainView: View {
                         Text("ChatGPT").tag(Assistant.chatgpt)
                     }
                     .pickerStyle(.segmented)
+                    .id("connect")
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(assistant.steps.enumerated()), id: \.offset) { i, text in
                             Step(n: i + 1, text: text)
@@ -133,6 +135,7 @@ struct MainView: View {
                 }
 
                 Section {
+                    Color.clear.frame(height: 0).listRowInsets(EdgeInsets()).id("prompts")
                     ForEach(Self.prompts, id: \.self) { prompt in
                         Button {
                             UIPasteboard.general.string = prompt
@@ -164,6 +167,18 @@ struct MainView: View {
                     Button("Radera konto och all data", role: .destructive) { confirmDelete = true }
                         .disabled(model.isWorking)
                 }
+            }
+            .onAppear {
+                switch Demo.screen {
+                case "chatgpt":
+                    assistant = .chatgpt
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("connect", anchor: .top) }
+                case "prompts":
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("prompts", anchor: .top) }
+                default:
+                    break
+                }
+            }
             }
             .navigationTitle("Healthagent")
             .refreshable { await model.sync(days: 7) }

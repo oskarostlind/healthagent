@@ -1,0 +1,27 @@
+{
+  "locale": "sv",
+  "name": "Healthagent",
+  "subtitle": "Din hälsodata till din AI",
+  "privacyPolicyUrl": "https://healthagent-oskar-ostlinds-projects.vercel.app/integritet",
+  "supportUrl": "https://healthagent-oskar-ostlinds-projects.vercel.app/support",
+  "marketingUrl": "https://healthagent-oskar-ostlinds-projects.vercel.app",
+  "primaryCategory": "HEALTH_AND_FITNESS",
+  "copyright": "2026 Oskar Östlind",
+  "promotionalText": "Fråga Claude eller ChatGPT om din sömn, träning och puls – med din egen data från iPhone och Apple Watch.",
+  "keywords": "hälsa,sömn,träning,puls,hrv,apple watch,löpning,ai,assistent,mcp,steg,vo2max,återhämtning,hälsodata",
+  "description": "Healthagent gör din hälsodata från iPhone och Apple Watch tillgänglig för AI-assistenterna Claude och ChatGPT – så att du kan ställa frågor om din sömn, träning, puls och återhämtning och få svar baserade på din egen data.\n\nSÅ FUNKAR DET\n• Logga in med Apple och välj vilka kategorier i Apple Hälsa som appen får läsa.\n• Healthagent hämtar ett års historik och synkar sedan automatiskt – när du öppnar appen och i bakgrunden.\n• Koppla Healthagent i Claude eller ChatGPT och logga in med samma Apple-ID. Klart.\n\nFRÅGA T.EX.\n• \"Hur har min sömn varit den här veckan jämfört med förra?\"\n• \"Visa min löpvolym per vecka de senaste tre månaderna.\"\n• \"Hur har vilopuls och HRV utvecklats sedan i somras?\"\n• \"Sammanfatta gårdagen: steg, aktivitet, träning och sömn.\"\n\nVAD SOM SYNKAS\n• Dagliga mått: steg, distans, aktiva kalorier, träningsminuter, puls, vilopuls, HRV, blodsyre, andningsfrekvens, VO2max, vikt och löpdynamik.\n• Träningspass: typ, tid, distans, kalorier, puls, höjdmeter, effekt och tempo.\n• Sömn: sovtid och sömnstadier per natt.\n\nINTEGRITET\n• Inga lösenord – du loggar in med Apple.\n• Datan lagras krypterat i EU och kopplas bara till ditt konto.\n• Claude eller ChatGPT får bara läsa din data när du själv har kopplat Healthagent där och loggat in.\n• Ingen reklam, ingen spårning, ingen försäljning av data.\n• Radera ditt konto och all data direkt i appen när du vill.\n\nHealthagent läser från Apple Hälsa men skriver aldrig dit, och ger inga medicinska råd.\n\nKräver ett konto hos Claude eller ChatGPT. Kopplingen i ChatGPT kräver en betalplan med Developer mode.\n\nClaude är ett varumärke som tillhör Anthropic. ChatGPT är ett varumärke som tillhör OpenAI. Healthagent är inte anknutet till eller godkänt av Anthropic eller OpenAI.",
+  "review": {
+    "contactFirstName": "Oskar",
+    "contactLastName": "Östlind",
+    "contactPhone": "+46722069512",
+    "contactEmail": "info@oskarostlind.se",
+    "demoAccountRequired": false,
+    "notes": "No demo account is needed: sign in with your own Apple ID via Sign in with Apple (no passwords).\n\nWhat the app does: after explicit in-app consent and HealthKit read permission, it uploads daily aggregates (steps, heart rate, HRV, etc.), workouts and sleep to the developer's server in the EU, tied to the user's Sign in with Apple identity. The user can then add Healthagent as a remote MCP connector in Claude (Anthropic) or ChatGPT (OpenAI) and sign in again with Apple (OAuth); only then can that AI assistant read the user's data. This third-party AI sharing is disclosed on the consent screen (guideline 5.1.2(i)) and in the privacy policy.\n\nHealth data is never used for advertising or sold. The app never writes to HealthKit. Users can delete their account and all data in the app (Konto > Radera konto och all data).\n\nHow to test the AI connection: in claude.ai go to Customize > Connectors > Add custom connector with URL https://healthagent-oskar-ostlinds-projects.vercel.app/api/mcp, then Connect and sign in with the same Apple ID. On a device without Health data the app works but shows zero synced days."
+  },
+  "screenshots": [
+    {"screen": "onboarding", "title": "Din hälsodata i Claude och ChatGPT", "subtitle": "Från iPhone och Apple Watch – utan export"},
+    {"screen": "main", "title": "Synkar automatiskt", "subtitle": "Ett års historik, sedan i bakgrunden"},
+    {"screen": "chatgpt", "title": "Kopplat på två minuter", "subtitle": "Logga in med Apple – inga lösenord"},
+    {"screen": "prompts", "title": "Fråga om sömn, träning och puls", "subtitle": "Svar baserade på din egen data"}
+  ]
+}

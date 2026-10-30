@@ -4,7 +4,7 @@ import AuthenticationServices
 /// Första skärmen: förklaring, uttryckligt samtycke (App Store 5.1.2(i), GDPR art. 9) och Sign in with Apple.
 struct OnboardingView: View {
     @EnvironmentObject var model: AppModel
-    @State private var consent = false
+    @State private var consent = Demo.screen == "onboarding"
 
     var body: some View {
         ScrollView {

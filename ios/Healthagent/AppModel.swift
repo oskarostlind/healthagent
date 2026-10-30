@@ -23,12 +23,24 @@ final class AppModel: ObservableObject {
 
     var connectorURL: String { account?.connectorUrl ?? Config.serverURL + "/api/mcp" }
 
+    init() {
+        // Demoläge för App Store-skärmdumpar (startas med -demoScreen <namn> från CI). Påverkar inte vanliga användare.
+        guard let screen = Demo.screen, screen != "onboarding" else { return }
+        signedIn = true
+        healthRequested = true
+        lastSync = Date().addingTimeInterval(-4 * 60)
+        account = AccountInfo(email: "oskar@privaterelay.appleid.com", connectorUrl: Config.serverURL + "/api/mcp",
+                              days: 365, workouts: 212, nights: 340, connections: 2)
+        status = "Klart: 9 855 värden, 212 pass, 340 nätter."
+    }
+
     var setupComplete: Bool {
         guard let a = account else { return false }
         return healthRequested && a.days > 0 && a.connections > 0
     }
 
     func appBecameActive() {
+        if Demo.screen != nil { return }
         Task {
             await checkAppleCredential()
             guard signedIn else { return }
@@ -152,6 +164,11 @@ final class AppModel: ObservableObject {
         }
         lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date
     }
+}
+
+enum Demo {
+    /// Sätts via startargument (-demoScreen main|chatgpt|prompts|onboarding) när CI tar skärmdumpar.
+    static let screen: String? = UserDefaults.standard.string(forKey: "demoScreen")
 }
 
 enum Session {

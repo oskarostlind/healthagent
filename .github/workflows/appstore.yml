@@ -1,0 +1,115 @@
+# App Store: tar skärmdumpar i simulatorn (demoläge i appen), komponerar dem och fyller i
+# App Store Connect via API (ci/asc_store.py). Texter och rubriker finns i appstore/metadata.json.
+# Resultat (loggar + skärmdumpar) pushas till grenen ci-logs under appstore/<run>.
+name: App Store metadata
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "appstore/**"
+      - "ci/asc_store.py"
+      - "ci/screens.py"
+      - ".github/workflows/appstore.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: appstore
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  BUNDLE_ID: se.oskarostlind.healthagent
+  HA_SERVER_URL: https://healthagent-oskar-ostlinds-projects.vercel.app
+
+jobs:
+  store:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Bygg för simulator
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/logs" "$RUNNER_TEMP/raw" "$RUNNER_TEMP/shots"
+          cd ios
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+          xcodebuild build -project Healthagent.xcodeproj -scheme Healthagent -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO HA_SERVER_URL="$HA_SERVER_URL" 2>&1 | tee "$RUNNER_TEMP/logs/sim-build.log" | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/Healthagent.app"
+
+      - name: Skärmdumpar
+        run: |
+          set -x
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys,re
+          d=json.load(sys.stdin)["devices"]
+          best=None
+          for rt,devs in d.items():
+              m=re.search(r"iOS-(\d+)-(\d+)",rt)
+              if not m: continue
+              v=(int(m.group(1)),int(m.group(2)))
+              for x in devs:
+                  if "Pro Max" in x["name"] and (best is None or v>best[0]):
+                      best=(v,x["udid"],x["name"])
+          print(best[1]); print(best[2], best[0], file=sys.stderr)')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl status_bar "$UDID" override --time "09:41" --dataNetwork 5g --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/Healthagent.app"
+          for s in onboarding main chatgpt prompts; do
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" -demoScreen "$s" -AppleLanguages "(sv)" -AppleLocale sv_SE
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/raw/$s.png"
+          done
+          ls -la "$RUNNER_TEMP/raw"
+
+      - name: Komponera
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow pyjwt cryptography 2>/dev/null || python3 -m pip install --quiet pillow pyjwt cryptography
+          python3 ci/screens.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/shots" appstore/metadata.json | tee "$RUNNER_TEMP/logs/screens.log"
+
+      - name: Fyll i App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/key.p8"
+          ASC_KEY_PATH="$RUNNER_TEMP/keys/key.p8" python3 ci/asc_store.py appstore/metadata.json "$RUNNER_TEMP/shots" 2>&1 | tee "$RUNNER_TEMP/logs/asc.log"
+          rm -rf "$RUNNER_TEMP/keys"
+
+      - name: Publicera till ci-logs
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          cd "$RUNNER_TEMP"
+          remote="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          rm -rf ci-logs
+          if git clone -q --depth 1 --branch ci-logs "$remote" ci-logs 2>/dev/null; then cd ci-logs; else
+            mkdir ci-logs && cd ci-logs && git init -q -b ci-logs && git remote add origin "$remote"; fi
+          dir="appstore/${{ github.run_number }}"
+          mkdir -p "$dir/raw" "$dir/shots"
+          cp "$RUNNER_TEMP"/logs/*.log "$dir"/ 2>/dev/null || true
+          cp "$RUNNER_TEMP"/raw/*.png "$dir/raw/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/shots/*.png "$dir/shots/" 2>/dev/null || true
+          printf 'run=%s\nstatus=%s\nsha=%s\n' "${{ github.run_number }}" "$JOB_STATUS" "${{ github.sha }}" > "$dir/STATUS"
+          cp "$dir/STATUS" appstore/LATEST
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          git add -A
+          git -c "user.name=github-actions[bot]" -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" commit -qm "appstore run ${{ github.run_number }}"
+          for i in 1 2 3; do git push -q origin HEAD:ci-logs && break; git pull -q --rebase origin ci-logs || true; done
