@@ -56,7 +56,7 @@ export type Payload = z.infer<typeof Payload>;
 
 const n = (v: number | null | undefined) => (v === undefined ? null : v);
 
-export async function ingest(p: Payload) {
+export async function ingest(userId: string, p: Payload) {
   await ensureSchema();
   const q = sql();
 
@@ -68,10 +68,10 @@ export async function ingest(p: Payload) {
   for (let i = 0; i < metrics.length; i += 5000) {
     const chunk = metrics.slice(i, i + 5000);
     await q.query(
-      `INSERT INTO daily_metrics (day, metric, value, unit)
-       SELECT * FROM unnest($1::date[], $2::text[], $3::float8[], $4::text[])
-       ON CONFLICT (day, metric) DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit, updated_at = now()`,
-      [chunk.map((m) => m.day), chunk.map((m) => m.metric), chunk.map((m) => m.value), chunk.map((m) => m.unit)]
+      `INSERT INTO daily_metrics (user_id, day, metric, value, unit)
+       SELECT $5::uuid, * FROM unnest($1::date[], $2::text[], $3::float8[], $4::text[])
+       ON CONFLICT (user_id, day, metric) DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit, updated_at = now()`,
+      [chunk.map((m) => m.day), chunk.map((m) => m.metric), chunk.map((m) => m.value), chunk.map((m) => m.unit), userId]
     );
   }
 
@@ -79,12 +79,12 @@ export async function ingest(p: Payload) {
   const w = [...wMap.values()];
   if (w.length) {
     await q.query(
-      `INSERT INTO workouts (id, activity, start_at, end_at, duration_s, distance_m, active_kcal, avg_hr, max_hr,
+      `INSERT INTO workouts (user_id, id, activity, start_at, end_at, duration_s, distance_m, active_kcal, avg_hr, max_hr,
                              elevation_m, avg_power_w, avg_speed_mps, indoor, source)
-       SELECT * FROM unnest($1::text[], $2::text[], $3::timestamptz[], $4::timestamptz[], $5::float8[], $6::float8[],
+       SELECT $15::uuid, * FROM unnest($1::text[], $2::text[], $3::timestamptz[], $4::timestamptz[], $5::float8[], $6::float8[],
                             $7::float8[], $8::float8[], $9::float8[], $10::float8[], $11::float8[], $12::float8[],
                             $13::boolean[], $14::text[])
-       ON CONFLICT (id) DO UPDATE SET activity = EXCLUDED.activity, start_at = EXCLUDED.start_at, end_at = EXCLUDED.end_at,
+       ON CONFLICT (user_id, id) DO UPDATE SET activity = EXCLUDED.activity, start_at = EXCLUDED.start_at, end_at = EXCLUDED.end_at,
          duration_s = EXCLUDED.duration_s, distance_m = EXCLUDED.distance_m, active_kcal = EXCLUDED.active_kcal,
          avg_hr = EXCLUDED.avg_hr, max_hr = EXCLUDED.max_hr, elevation_m = EXCLUDED.elevation_m,
          avg_power_w = EXCLUDED.avg_power_w, avg_speed_mps = EXCLUDED.avg_speed_mps, indoor = EXCLUDED.indoor,
@@ -104,6 +104,7 @@ export async function ingest(p: Payload) {
         w.map((x) => n(x.avgSpeedMps)),
         w.map((x) => x.indoor ?? null),
         w.map((x) => x.source ?? null),
+        userId,
       ]
     );
   }
@@ -112,10 +113,10 @@ export async function ingest(p: Payload) {
   const s = [...sMap.values()];
   if (s.length) {
     await q.query(
-      `INSERT INTO sleep_nights (night, start_at, end_at, in_bed_min, asleep_min, core_min, deep_min, rem_min, awake_min, source)
-       SELECT * FROM unnest($1::date[], $2::timestamptz[], $3::timestamptz[], $4::float8[], $5::float8[], $6::float8[],
+      `INSERT INTO sleep_nights (user_id, night, start_at, end_at, in_bed_min, asleep_min, core_min, deep_min, rem_min, awake_min, source)
+       SELECT $11::uuid, * FROM unnest($1::date[], $2::timestamptz[], $3::timestamptz[], $4::float8[], $5::float8[], $6::float8[],
                             $7::float8[], $8::float8[], $9::float8[], $10::text[])
-       ON CONFLICT (night) DO UPDATE SET start_at = EXCLUDED.start_at, end_at = EXCLUDED.end_at,
+       ON CONFLICT (user_id, night) DO UPDATE SET start_at = EXCLUDED.start_at, end_at = EXCLUDED.end_at,
          in_bed_min = EXCLUDED.in_bed_min, asleep_min = EXCLUDED.asleep_min, core_min = EXCLUDED.core_min,
          deep_min = EXCLUDED.deep_min, rem_min = EXCLUDED.rem_min, awake_min = EXCLUDED.awake_min,
          source = EXCLUDED.source, updated_at = now()`,
@@ -130,13 +131,14 @@ export async function ingest(p: Payload) {
         s.map((x) => n(x.remMin)),
         s.map((x) => n(x.awakeMin)),
         s.map((x) => x.source ?? null),
+        userId,
       ]
     );
   }
 
   await q.query(
-    `INSERT INTO sync_log (device, app_build, reason, metrics, workouts, nights) VALUES ($1, $2, $3, $4, $5, $6)`,
-    [p.device ?? null, p.appBuild ?? null, p.reason ?? null, metrics.length, w.length, s.length]
+    `INSERT INTO sync_log (user_id, device, app_build, reason, metrics, workouts, nights) VALUES ($7, $1, $2, $3, $4, $5, $6)`,
+    [p.device ?? null, p.appBuild ?? null, p.reason ?? null, metrics.length, w.length, s.length, userId]
   );
 
   return { metrics: metrics.length, workouts: w.length, nights: s.length };

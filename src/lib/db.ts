@@ -1,6 +1,8 @@
 /**
  * Neon (Postgres över HTTP). Schemat skapas automatiskt vid första anropet per instans.
  * DATABASE_URL sätts av Vercels Neon-integration.
+ *
+ * All hälsodata ligger per användare (user_id). Allt som läses i MCP-verktygen filtreras på user_id.
  */
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
@@ -15,17 +17,75 @@ export function sql(): NeonQueryFunction<false, false> {
 }
 
 const SCHEMA = [
+  // v1 (en användare) saknade user_id. Datan kan synkas om från telefonen, så de gamla tabellerna tas bort.
+  `DO $$ BEGIN
+     IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'daily_metrics')
+        AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'daily_metrics' AND column_name = 'user_id') THEN
+       DROP TABLE IF EXISTS daily_metrics, workouts, sleep_nights, sync_log;
+     END IF;
+   END $$`,
+  `CREATE TABLE IF NOT EXISTS users (
+     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+     apple_sub text UNIQUE NOT NULL,
+     email text,
+     consented_at timestamptz,
+     created_at timestamptz NOT NULL DEFAULT now(),
+     last_seen_at timestamptz
+   )`,
+  `CREATE TABLE IF NOT EXISTS app_sessions (
+     token_hash text PRIMARY KEY,
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     created_at timestamptz NOT NULL DEFAULT now(),
+     last_used_at timestamptz
+   )`,
+  `CREATE TABLE IF NOT EXISTS oauth_clients (
+     client_id text PRIMARY KEY,
+     client_name text,
+     redirect_uris text[] NOT NULL,
+     created_at timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE TABLE IF NOT EXISTS oauth_requests (
+     id text PRIMARY KEY,
+     client_id text NOT NULL,
+     redirect_uri text NOT NULL,
+     code_challenge text NOT NULL,
+     state text,
+     scope text,
+     nonce text NOT NULL,
+     created_at timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE TABLE IF NOT EXISTS oauth_codes (
+     code_hash text PRIMARY KEY,
+     client_id text NOT NULL,
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     redirect_uri text NOT NULL,
+     code_challenge text NOT NULL,
+     scope text,
+     expires_at timestamptz NOT NULL,
+     used boolean NOT NULL DEFAULT false
+   )`,
+  `CREATE TABLE IF NOT EXISTS oauth_tokens (
+     token_hash text PRIMARY KEY,
+     kind text NOT NULL,
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     client_id text NOT NULL,
+     scope text,
+     expires_at timestamptz NOT NULL,
+     created_at timestamptz NOT NULL DEFAULT now()
+   )`,
   `CREATE TABLE IF NOT EXISTS daily_metrics (
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      day date NOT NULL,
      metric text NOT NULL,
      value double precision NOT NULL,
      unit text NOT NULL,
      updated_at timestamptz NOT NULL DEFAULT now(),
-     PRIMARY KEY (day, metric)
+     PRIMARY KEY (user_id, day, metric)
    )`,
-  `CREATE INDEX IF NOT EXISTS daily_metrics_metric_day ON daily_metrics (metric, day)`,
+  `CREATE INDEX IF NOT EXISTS daily_metrics_user_metric_day ON daily_metrics (user_id, metric, day)`,
   `CREATE TABLE IF NOT EXISTS workouts (
-     id text PRIMARY KEY,
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     id text NOT NULL,
      activity text NOT NULL,
      start_at timestamptz NOT NULL,
      end_at timestamptz NOT NULL,
@@ -39,11 +99,13 @@ const SCHEMA = [
      avg_speed_mps double precision,
      indoor boolean,
      source text,
-     updated_at timestamptz NOT NULL DEFAULT now()
+     updated_at timestamptz NOT NULL DEFAULT now(),
+     PRIMARY KEY (user_id, id)
    )`,
-  `CREATE INDEX IF NOT EXISTS workouts_start ON workouts (start_at)`,
+  `CREATE INDEX IF NOT EXISTS workouts_user_start ON workouts (user_id, start_at)`,
   `CREATE TABLE IF NOT EXISTS sleep_nights (
-     night date PRIMARY KEY,
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     night date NOT NULL,
      start_at timestamptz,
      end_at timestamptz,
      in_bed_min double precision,
@@ -53,10 +115,12 @@ const SCHEMA = [
      rem_min double precision,
      awake_min double precision,
      source text,
-     updated_at timestamptz NOT NULL DEFAULT now()
+     updated_at timestamptz NOT NULL DEFAULT now(),
+     PRIMARY KEY (user_id, night)
    )`,
   `CREATE TABLE IF NOT EXISTS sync_log (
      id bigserial PRIMARY KEY,
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      at timestamptz NOT NULL DEFAULT now(),
      device text,
      app_build text,
@@ -65,6 +129,7 @@ const SCHEMA = [
      workouts int NOT NULL DEFAULT 0,
      nights int NOT NULL DEFAULT 0
    )`,
+  `CREATE INDEX IF NOT EXISTS sync_log_user_at ON sync_log (user_id, at DESC)`,
 ];
 
 export function ensureSchema(): Promise<void> {

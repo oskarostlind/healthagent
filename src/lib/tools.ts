@@ -1,5 +1,5 @@
 /**
- * MCP-verktygen som Claude ser. Allt är läsande.
+ * MCP-verktygen som Claude ser. Allt är läsande och filtreras på den inloggade användarens user_id.
  * Datum är lokala dagar (Europe/Stockholm) som YYYY-MM-DD.
  */
 import { ensureSchema, sql } from "./db";
@@ -10,7 +10,7 @@ type Tool = {
   title: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  run: (args: Args) => Promise<unknown>;
+  run: (args: Args, userId: string) => Promise<unknown>;
 };
 
 const TZ = "Europe/Stockholm";
@@ -78,12 +78,12 @@ export const TOOLS: Tool[] = [
     description:
       "Visar när telefonen senast skickade hälsodata och vilket datumintervall som finns. Använd för att veta hur färsk datan är.",
     inputSchema: { type: "object", properties: {} },
-    async run() {
+    async run(_args: Args, uid: string) {
       const q = sql();
-      const [last] = await q.query(`SELECT at, device, app_build, reason, metrics, workouts, nights FROM sync_log ORDER BY at DESC LIMIT 1`);
-      const [span] = await q.query(`SELECT min(day) AS first_day, max(day) AS last_day, count(DISTINCT day) AS days FROM daily_metrics`);
-      const [w] = await q.query(`SELECT count(*)::int AS workouts, max(start_at) AS latest_workout FROM workouts`);
-      const [s] = await q.query(`SELECT count(*)::int AS nights, max(night) AS latest_night FROM sleep_nights`);
+      const [last] = await q.query(`SELECT at, device, app_build, reason, metrics, workouts, nights FROM sync_log WHERE user_id = $1 ORDER BY at DESC LIMIT 1`, [uid]);
+      const [span] = await q.query(`SELECT min(day) AS first_day, max(day) AS last_day, count(DISTINCT day) AS days FROM daily_metrics WHERE user_id = $1`, [uid]);
+      const [w] = await q.query(`SELECT count(*)::int AS workouts, max(start_at) AS latest_workout FROM workouts WHERE user_id = $1`, [uid]);
+      const [s] = await q.query(`SELECT count(*)::int AS nights, max(night) AS latest_night FROM sleep_nights WHERE user_id = $1`, [uid]);
       return {
         now: new Date().toISOString(),
         last_sync: last ? clean([last])[0] : null,
@@ -102,21 +102,21 @@ export const TOOLS: Tool[] = [
       type: "object",
       properties: { days: { type: "integer", description: "Antal dagar bakåt från idag (1–90). Standard 7.", minimum: 1, maximum: 90 }, ...dateProps },
     },
-    async run(args) {
+    async run(args: Args, uid: string) {
       const { from, to } = range(args, int(args.days, 7, 1, 90));
       const q = sql();
       const metrics = await q.query(
-        `SELECT day, metric, value FROM daily_metrics WHERE day BETWEEN $1 AND $2 AND metric = ANY($3) ORDER BY day`,
-        [from, to, OVERVIEW_METRICS]
+        `SELECT day, metric, value FROM daily_metrics WHERE user_id = $4 AND day BETWEEN $1 AND $2 AND metric = ANY($3) ORDER BY day`,
+        [from, to, OVERVIEW_METRICS, uid]
       );
       const sleep = await q.query(
-        `SELECT night, asleep_min, deep_min, rem_min, awake_min FROM sleep_nights WHERE night BETWEEN $1 AND $2`,
-        [from, to]
+        `SELECT night, asleep_min, deep_min, rem_min, awake_min FROM sleep_nights WHERE user_id = $3 AND night BETWEEN $1 AND $2`,
+        [from, to, uid]
       );
       const workouts = await q.query(
         `SELECT (start_at AT TIME ZONE '${TZ}')::date AS day, activity, round((duration_s/60)::numeric) AS min, round((distance_m/1000.0)::numeric, 2) AS km
-           FROM workouts WHERE (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2 ORDER BY start_at`,
-        [from, to]
+           FROM workouts WHERE user_id = $3 AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2 ORDER BY start_at`,
+        [from, to, uid]
       );
       const days = new Map<string, Record<string, unknown>>();
       for (let d = from; d <= to; d = addDays(d, 1)) days.set(d, { day: d });
@@ -141,10 +141,11 @@ export const TOOLS: Tool[] = [
     title: "Tillgängliga mått",
     description: "Listar alla dagliga mått som finns i databasen med enhet, första/sista dag och antal dagar. Använd för att hitta rätt metric-namn.",
     inputSchema: { type: "object", properties: {} },
-    async run() {
+    async run(_args: Args, uid: string) {
       const rows = await sql().query(
         `SELECT metric, max(unit) AS unit, min(day) AS first_day, max(day) AS last_day, count(*)::int AS days
-           FROM daily_metrics GROUP BY metric ORDER BY metric`
+           FROM daily_metrics WHERE user_id = $1 GROUP BY metric ORDER BY metric`,
+        [uid]
       );
       return rows.map((r) => ({ ...r, first_day: dayStr(r.first_day), last_day: dayStr(r.last_day) }));
     },
@@ -161,14 +162,14 @@ export const TOOLS: Tool[] = [
         metrics: { type: "array", items: { type: "string" }, description: "Metric-namn från list_metrics, t.ex. ['steps','resting_heart_rate_bpm']." },
       },
     },
-    async run(args) {
+    async run(args: Args, uid: string) {
       const { from, to } = range(args, 14);
       const metrics = Array.isArray(args.metrics) ? args.metrics.map(String) : null;
       const rows = await sql().query(
         metrics
-          ? `SELECT day, metric, value, unit FROM daily_metrics WHERE day BETWEEN $1 AND $2 AND metric = ANY($3) ORDER BY day, metric`
-          : `SELECT day, metric, value, unit FROM daily_metrics WHERE day BETWEEN $1 AND $2 ORDER BY day, metric`,
-        metrics ? [from, to, metrics] : [from, to]
+          ? `SELECT day, metric, value, unit FROM daily_metrics WHERE user_id = $3 AND day BETWEEN $1 AND $2 AND metric = ANY($4) ORDER BY day, metric`
+          : `SELECT day, metric, value, unit FROM daily_metrics WHERE user_id = $3 AND day BETWEEN $1 AND $2 ORDER BY day, metric`,
+        metrics ? [from, to, uid, metrics] : [from, to, uid]
       );
       const units: Record<string, string> = {};
       const days = new Map<string, Record<string, unknown>>();
@@ -195,15 +196,15 @@ export const TOOLS: Tool[] = [
         ...dateProps,
       },
     },
-    async run(args) {
+    async run(args: Args, uid: string) {
       const metric = String(args.metric ?? "");
       const bucket = ["day", "week", "month"].includes(String(args.bucket)) ? String(args.bucket) : "week";
       const { from, to } = range(args, 180);
       const rows = await sql().query(
         `SELECT date_trunc('${bucket}', day)::date AS period, avg(value) AS avg, min(value) AS min, max(value) AS max,
                 sum(value) AS sum, count(*)::int AS days, max(unit) AS unit
-           FROM daily_metrics WHERE metric = $1 AND day BETWEEN $2 AND $3 GROUP BY 1 ORDER BY 1`,
-        [metric, from, to]
+           FROM daily_metrics WHERE user_id = $4 AND metric = $1 AND day BETWEEN $2 AND $3 GROUP BY 1 ORDER BY 1`,
+        [metric, from, to, uid]
       );
       return { metric, bucket, from, to, rows: clean(rows.map((r) => ({ ...r, period: dayStr(r.period) }))) };
     },
@@ -221,12 +222,12 @@ export const TOOLS: Tool[] = [
         limit: { type: "integer", minimum: 1, maximum: 500, description: "Max antal, standard 100." },
       },
     },
-    async run(args) {
+    async run(args: Args, uid: string) {
       const { from, to } = range(args, 30);
       const limit = int(args.limit, 100, 1, 500);
       const activity = typeof args.activity === "string" && args.activity ? `%${args.activity.toLowerCase()}%` : null;
       const rows = await sql().query(
-        `SELECT id, activity, to_char(start_at AT TIME ZONE '${TZ}', 'YYYY-MM-DD HH24:MI') AS start_local,
+        `SELECT activity, to_char(start_at AT TIME ZONE '${TZ}', 'YYYY-MM-DD HH24:MI') AS start_local,
                 round((duration_s/60.0)::numeric, 1) AS duration_min, round((distance_m/1000.0)::numeric, 2) AS distance_km,
                 active_kcal, avg_hr, max_hr, elevation_m, avg_power_w,
                 CASE WHEN distance_m > 0 AND activity IN ('running','walking','hiking') THEN
@@ -234,10 +235,10 @@ export const TOOLS: Tool[] = [
                 CASE WHEN avg_speed_mps > 0 THEN round((avg_speed_mps*3.6)::numeric, 1) END AS avg_speed_kmh,
                 indoor, source
            FROM workouts
-          WHERE (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
+          WHERE user_id = $5 AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
             AND ($3::text IS NULL OR lower(activity) LIKE $3)
           ORDER BY start_at DESC LIMIT $4`,
-        [from, to, activity, limit]
+        [from, to, activity, limit, uid]
       );
       return { from, to, count: rows.length, workouts: clean(rows) };
     },
@@ -248,46 +249,58 @@ export const TOOLS: Tool[] = [
     description:
       "Sömn per natt (natten räknas till dagen man vaknar): sovtid, tid i säng, kärn-/djup-/REM-sömn och vaken tid i minuter, samt läggdags/uppvakning i lokal tid.",
     inputSchema: { type: "object", properties: { ...dateProps } },
-    async run(args) {
+    async run(args: Args, uid: string) {
       const { from, to } = range(args, 14);
       const rows = await sql().query(
         `SELECT night, to_char(start_at AT TIME ZONE '${TZ}', 'HH24:MI') AS bedtime, to_char(end_at AT TIME ZONE '${TZ}', 'HH24:MI') AS wake,
                 in_bed_min, asleep_min, core_min, deep_min, rem_min, awake_min, source
-           FROM sleep_nights WHERE night BETWEEN $1 AND $2 ORDER BY night`,
-        [from, to]
+           FROM sleep_nights WHERE user_id = $3 AND night BETWEEN $1 AND $2 ORDER BY night`,
+        [from, to, uid]
       );
       return { from, to, nights: clean(rows.map((r) => ({ ...r, night: dayStr(r.night) }))) };
     },
   },
   {
-    name: "query_sql",
-    title: "Läsande SQL",
-    description: `Kör en egen läsande SQL-fråga (PostgreSQL, read-only, max 500 rader, 8 s) för analyser som de andra verktygen inte täcker.
-Tabeller:
-- daily_metrics(day date, metric text, value float8, unit text) — en rad per dag och mått
-- workouts(id, activity, start_at timestamptz, end_at, duration_s, distance_m, active_kcal, avg_hr, max_hr, elevation_m, avg_power_w, avg_speed_mps, indoor, source)
-- sleep_nights(night date, start_at, end_at, in_bed_min, asleep_min, core_min, deep_min, rem_min, awake_min, source)
-- sync_log(at, device, app_build, reason, metrics, workouts, nights)
-Använd AT TIME ZONE 'Europe/Stockholm' för lokal tid.`,
-    inputSchema: { type: "object", required: ["sql"], properties: { sql: { type: "string", description: "En SELECT-fråga." } } },
-    async run(args) {
-      const text = String(args.sql ?? "").trim().replace(/;+\s*$/, "");
-      if (!/^(select|with)\b/i.test(text)) throw new Error("Endast SELECT/WITH-frågor.");
-      if (text.includes(";")) throw new Error("En fråga åt gången.");
-      const q = sql();
-      const res = await q.transaction(
-        [q.query("SET LOCAL statement_timeout = 8000"), q.query(`SELECT * FROM (${text}) AS _q LIMIT 501`)],
-        { readOnly: true }
+    name: "get_workout_stats",
+    title: "Träningsstatistik",
+    description:
+      "Summerar träningspass per vecka eller månad (och per aktivitet): antal pass, total tid, distans, kalorier, höjdmeter, snittpuls och snittempo. Bra för träningsvolym och progression, t.ex. 'löpvolym per vecka senaste kvartalet'.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...dateProps,
+        bucket: { type: "string", enum: ["week", "month"], description: "Standard: week." },
+        activity: { type: "string", description: "Filtrera på typ, t.ex. 'running'. Utan filter grupperas per aktivitet." },
+      },
+    },
+    async run(args: Args, uid: string) {
+      const { from, to } = range(args, 90);
+      const bucket = String(args.bucket) === "month" ? "month" : "week";
+      const activity = typeof args.activity === "string" && args.activity ? `%${args.activity.toLowerCase()}%` : null;
+      const rows = await sql().query(
+        `SELECT date_trunc('${bucket}', (start_at AT TIME ZONE '${TZ}'))::date AS period, activity,
+                count(*)::int AS sessions,
+                round((sum(duration_s)/3600.0)::numeric, 2) AS hours,
+                round((sum(distance_m)/1000.0)::numeric, 1) AS km,
+                round(sum(active_kcal)::numeric) AS kcal,
+                round(sum(elevation_m)::numeric) AS elevation_m,
+                round((sum(avg_hr*duration_s)/NULLIF(sum(CASE WHEN avg_hr IS NOT NULL THEN duration_s END),0))::numeric) AS avg_hr,
+                CASE WHEN sum(distance_m) > 0 AND activity IN ('running','walking','hiking') THEN
+                  to_char(make_interval(secs => sum(duration_s) / (sum(distance_m)/1000.0)), 'MI:SS') END AS avg_pace_per_km
+           FROM workouts
+          WHERE user_id = $4 AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
+            AND ($3::text IS NULL OR lower(activity) LIKE $3)
+          GROUP BY 1, 2 ORDER BY 1, 2`,
+        [from, to, activity, uid]
       );
-      const rows = res[1] as Record<string, unknown>[];
-      return { rows: clean(rows.slice(0, 500)), truncated: rows.length > 500 };
+      return { from, to, bucket, rows: clean(rows.map((r) => ({ ...r, period: dayStr(r.period) }))) };
     },
   },
 ];
 
-export async function callTool(name: string, args: Args) {
+export async function callTool(name: string, args: Args, userId: string) {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw new Error(`Okänt verktyg: ${name}`);
   await ensureSchema();
-  return tool.run(args ?? {});
+  return tool.run(args ?? {}, userId);
 }

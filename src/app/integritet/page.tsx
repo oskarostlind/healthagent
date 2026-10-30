@@ -1,0 +1,94 @@
+import { CONTACT_EMAIL, Page, muted } from "../ui";
+
+export const metadata = { title: "Integritetspolicy – Healthagent" };
+
+const h2 = { fontSize: 19, marginTop: 32 } as const;
+
+export default function Privacy() {
+  return (
+    <Page>
+      <h1 style={{ fontSize: 30, margin: "0 0 4px" }}>Integritetspolicy</h1>
+      <p style={muted}>Senast uppdaterad 30 oktober 2026</p>
+
+      <h2 style={h2}>Kort version</h2>
+      <ul style={muted}>
+        <li>Healthagent läser den hälsodata du själv ger appen tillgång till och lagrar den på ditt konto, i EU.</li>
+        <li>Datan används bara för att Claude ska kunna läsa den när du har kopplat Healthagent till Claude.</li>
+        <li>Ingen reklam, ingen spårning, ingen försäljning av data, ingen delning utöver det som beskrivs här.</li>
+        <li>Du kan radera ditt konto och all data när som helst direkt i appen.</li>
+      </ul>
+
+      <h2 style={h2}>Personuppgiftsansvarig</h2>
+      <p style={muted}>
+        Healthagent tillhandahålls av Oskar Östlind, Sverige. Kontakt: <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#e6edf3" }}>{CONTACT_EMAIL}</a>.
+      </p>
+
+      <h2 style={h2}>Vilken data vi behandlar</h2>
+      <ul style={muted}>
+        <li>
+          <strong>Konto:</strong> en anonym identifierare från Sign in with Apple, och din e-postadress (eller Apples
+          vidarebefordringsadress) om du väljer att dela den.
+        </li>
+        <li>
+          <strong>Hälsodata från Apple Hälsa</strong>, endast de kategorier du godkänner: dagliga sammanställningar (t.ex. steg,
+          distans, aktiva kalorier, träningsminuter, puls, vilopuls, hjärtfrekvensvariabilitet, blodsyre, andningsfrekvens, VO2max,
+          vikt, löpdynamik), träningspass (typ, tid, längd, distans, kalorier, puls, höjdmeter, effekt, fart) och sömn per natt
+          (sovtid och sömnstadier).
+        </li>
+        <li>
+          <strong>Teknisk data:</strong> tidpunkt för synkningar, iOS-version och appversion.
+        </li>
+      </ul>
+      <p style={muted}>
+        Vi hämtar inte enskilda mätpunkter, GPS-rutter, plats, journaler eller annan data utöver ovan. Healthagent skriver aldrig
+        till Apple Hälsa.
+      </p>
+
+      <h2 style={h2}>Varför och med vilken rättslig grund</h2>
+      <p style={muted}>
+        Datan behandlas för att tillhandahålla tjänsten: lagra dina sammanställningar och göra dem läsbara för Claude via
+        Healthagents connector när du har kopplat den. Eftersom hälsodata är en särskild kategori av personuppgifter behandlas den
+        med ditt uttryckliga samtycke (GDPR artikel 9.2 a), som du lämnar i appen innan något skickas och när du kopplar
+        connectorn i Claude. Du återkallar samtycket genom att koppla från connectorn i Claude och/eller radera ditt konto i appen.
+      </p>
+
+      <h2 style={h2}>Vem som får tillgång till datan</h2>
+      <ul style={muted}>
+        <li>
+          <strong>Claude (Anthropic):</strong> när du har kopplat Healthagent i Claude och Claude använder Healthagents verktyg i
+          dina konversationer skickas den efterfrågade datan till Anthropic. Anthropics villkor och integritetspolicy gäller för hur
+          Anthropic hanterar den.
+        </li>
+        <li>
+          <strong>Underbiträden för drift:</strong> Vercel (hosting, körs i Frankfurt) och Neon (databas, Frankfurt). Data lagras
+          inom EU. Leverantörerna är bundna av personuppgiftsbiträdesavtal och, där det krävs, EU:s standardavtalsklausuler.
+        </li>
+      </ul>
+      <p style={muted}>
+        Data från Apple Hälsa används aldrig för reklam, marknadsföring, profilering eller datautvinning och säljs eller delas
+        aldrig med någon annan.
+      </p>
+
+      <h2 style={h2}>Hur länge datan sparas</h2>
+      <p style={muted}>
+        Tills du raderar ditt konto. Väljer du "Radera konto och all data" i appen tas kontot, all hälsodata och alla kopplingar
+        bort omedelbart. Kopior i leverantörernas säkerhetskopior kan finnas kvar en kortare tid innan de skrivs över.
+      </p>
+
+      <h2 style={h2}>Säkerhet</h2>
+      <p style={muted}>
+        All trafik är krypterad (TLS). Inloggning sker med Apple – inga lösenord. Åtkomsttoken lagras endast som hashvärden och
+        varje användare kommer bara åt sin egen data.
+      </p>
+
+      <h2 style={h2}>Dina rättigheter</h2>
+      <p style={muted}>
+        Du har rätt att få tillgång till, rätta, flytta och radera dina uppgifter, och att återkalla ditt samtycke. Kontakta oss på
+        adressen ovan. Du kan också klaga hos Integritetsskyddsmyndigheten (IMY).
+      </p>
+
+      <h2 style={h2}>Inte medicinsk rådgivning</h2>
+      <p style={muted}>Healthagent och Claude ger inga medicinska råd. Kontakta vården vid frågor om din hälsa.</p>
+    </Page>
+  );
+}
