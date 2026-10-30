@@ -176,9 +176,9 @@ struct MainView: View {
                 switch Demo.screen {
                 case "chatgpt":
                     assistant = .chatgpt
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("connect", anchor: UnitPoint(x: 0.5, y: 0.16)) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("connect", anchor: UnitPoint(x: 0.5, y: 0.2)) }
                 case "prompts":
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("prompts", anchor: UnitPoint(x: 0.5, y: 0.16)) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo("prompts", anchor: UnitPoint(x: 0.5, y: 0.2)) }
                 default:
                     break
                 }
@@ -186,6 +186,7 @@ struct MainView: View {
             }
             .navigationTitle("Healthagent")
             .toolbarBackground(Demo.screen == nil ? .automatic : .visible, for: .navigationBar)
+            .toolbarBackground(Demo.screen == nil ? AnyShapeStyle(.bar) : AnyShapeStyle(Color.black), for: .navigationBar)
             .refreshable { await model.sync(days: 7) }
             .confirmationDialog("Radera konto och all data?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Radera allt", role: .destructive) { model.deleteAccount() }
