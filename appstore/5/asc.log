@@ -1,0 +1,18 @@
+[asc] app 6828576345 (Healthagent), primärt språk sv
+[asc] OK   innehållsrättigheter
+[asc] OK   kategori
+[asc] OK   namn/underrubrik/integritetspolicy
+[asc] version 1.0 (REJECTED)
+[asc] OK   copyright/release
+[asc] OK   beskrivning/nyckelord/URL:er
+[asc] OK   granskningskontakt/anteckningar
+[asc] OK   build 12 kopplad
+[asc] OK   pris redan satt
+[asc] OK   skärmdumpar oförändrade – hoppar över uppladdning
+[asc] OK   ta bort marknad CHN
+[asc] OK   4 skärmdumpar färdigbehandlade
+[asc] granskningar: c2c70514=UNRESOLVED_ISSUES
+[asc] återanvändning gick inte: 409 [{"id": "b66de396-6b01-4625-a1b5-4230cfdec12f", "status": "409", "code": "STATE_ERROR.ENTITY_STATE_INVALID", "title": "appStoreVersions with id 'cc07076d-9b46-4dba-adcf-b97d584df5a6' is not in valid state.", "detail": "This resource cannot be reviewed, please check associated errors to see why.", "meta": {"associatedErrors": {"/v1/appStoreVersions/cc07076d-9b46-4dba-adcf-b97d584df5a6": [{"id": "9f2c78a3-af3f-4eb3-a37a-343331b679fd", "status": "409", "code": "STATE_ERROR", "title": "The request c
+[asc] OK   skapa ny granskning
+[asc] FEL  lägg till version i granskning: 409 [{"id": "a7c39a44-2f61-45ed-a7e0-9b6df0681753", "status": "409", "code": "STATE_ERROR.ENTITY_STATE_INVALID", "title": "appStoreVersions with id '894180132' is not in valid state.", "detail": "This resource cannot be reviewed, please check associated errors to see why.", "meta": {"associatedErrors": {"/appStoreVersions/894180132": [{"id": "c78019f4-04d9-4a6c-b37f-21ce2bf6f58b", "status": "409", "code": "STATE_ERROR.ITEM_PART_OF_ANOTHER_SUBMISSION", "title": "Item is already present in another reviewSubmission", "detail": "appStoreVersions with id 894180132 was already added to another reviewSubmission with id c2c70514-0f4e-47b9-842b-9cc4942906c6"}]}}}]
+[asc] klart – problem: lägg till version i granskning
