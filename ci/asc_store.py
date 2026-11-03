@@ -195,8 +195,15 @@ def main():
             sset = body.get("data")
         set_id = sset["id"]
         st, body = api("GET", f"/v1/appScreenshotSets/{set_id}/appScreenshots")
-        for old in body.get("data", []):
-            api("DELETE", f"/v1/appScreenshots/{old['id']}")
+        existing = body.get("data", [])
+        new_sums = [hashlib.md5(open(os.path.join(shots_dir, f), "rb").read()).hexdigest() for f in files]
+        old_sums = [o["attributes"].get("sourceFileChecksum") for o in existing]
+        if old_sums == new_sums:
+            log("OK   skärmdumpar oförändrade – hoppar över uppladdning")
+            files = []
+        else:
+            for old in existing:
+                api("DELETE", f"/v1/appScreenshots/{old['id']}")
         for fname in files:
             data = open(os.path.join(shots_dir, fname), "rb").read()
             st, body = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": fname, "fileSize": len(data)},
@@ -214,7 +221,99 @@ def main():
                 "uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
             check(f"ladda upp {fname}", st, body)
 
+    if meta.get("excludeTerritories"):
+        exclude_territories(app_id, set(meta["excludeTerritories"]))
+
+    if meta.get("submitForReview"):
+        if problems:
+            log(f"skickar INTE in – problem: {', '.join(problems)}")
+        else:
+            wait_for_screenshots(vl_id)
+            submit_for_review(app_id, vid)
+
     log("klart" + (f" – problem: {', '.join(problems)}" if problems else " utan fel"))
+
+
+def exclude_territories(app_id, codes):
+    st, body = api("GET", f"/v1/apps/{app_id}/appAvailabilityV2")
+    if st != 200:
+        check("tillgänglighet", st, body)
+        return
+    av_id = body["data"]["id"]
+    url = f"/v2/appAvailabilities/{av_id}/territoryAvailabilities?include=territory&limit=200"
+    found = set()
+    while url:
+        st, body = api("GET", url)
+        if st != 200:
+            check("lista marknader", st, body)
+            return
+        for ta in body.get("data", []):
+            terr = ta.get("relationships", {}).get("territory", {}).get("data", {}).get("id")
+            if terr in codes:
+                found.add(terr)
+                if ta["attributes"].get("available") is False:
+                    log(f"OK   {terr} redan borttagen")
+                    continue
+                st2, b2 = api("PATCH", f"/v1/territoryAvailabilities/{ta['id']}", {
+                    "data": {"type": "territoryAvailabilities", "id": ta["id"], "attributes": {"available": False}}})
+                check(f"ta bort marknad {terr}", st2, b2)
+        url = body.get("links", {}).get("next")
+    for c in codes - found:
+        log(f"FEL  hittade inte marknad {c}")
+        problems.append(f"marknad {c}")
+
+
+def wait_for_screenshots(vl_id, timeout=900):
+    start = time.time()
+    while time.time() - start < timeout:
+        st, body = api("GET", f"/v1/appStoreVersionLocalizations/{vl_id}/appScreenshotSets?include=appScreenshots")
+        shots = [i for i in body.get("included", []) if i["type"] == "appScreenshots"]
+        states = [(i["attributes"].get("assetDeliveryState") or {}).get("state") for i in shots]
+        if shots and all(s == "COMPLETE" for s in states):
+            log(f"OK   {len(shots)} skärmdumpar färdigbehandlade")
+            return
+        if any(s == "FAILED" for s in states):
+            log(f"FEL  skärmdump misslyckades: {states}")
+            problems.append("skärmdumpar")
+            return
+        log(f"väntar på skärmdumpar: {states}")
+        time.sleep(30)
+    log("FEL  timeout på skärmdumpar")
+    problems.append("skärmdumpar")
+
+
+def submit_for_review(app_id, vid):
+    st, body = api("GET", f"/v1/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=10")
+    state = next((v["attributes"].get("appStoreState") or v["attributes"].get("appVersionState") for v in body.get("data", []) if v["id"] == vid), None)
+    if state in ("WAITING_FOR_REVIEW", "IN_REVIEW", "WAITING_FOR_REVIEW_SUBMISSION"):
+        log(f"OK   redan inskickad ({state})")
+        return
+    st, body = api("GET", f"/v1/reviewSubmissions?filter[app]={app_id}&filter[platform]=IOS&include=items&limit=20")
+    subs = body.get("data", [])
+    log("granskningar: " + ", ".join(f"{s['id'][:8]}={s['attributes'].get('state')}" for s in subs))
+    # Försök återanvända en befintlig (avvisad/ej inskickad) granskning
+    for s in subs:
+        if s["attributes"].get("state") in ("UNRESOLVED_ISSUES", "READY_FOR_REVIEW"):
+            st2, b2 = api("PATCH", f"/v1/reviewSubmissions/{s['id']}", {
+                "data": {"type": "reviewSubmissions", "id": s["id"], "attributes": {"submitted": True}}})
+            if st2 in (200, 201):
+                log(f"OK   skickad till granskning igen ({s['id'][:8]} -> {b2['data']['attributes'].get('state')})")
+                return
+            log(f"återanvändning gick inte: {st2} {json.dumps(b2.get('errors', b2), ensure_ascii=False)[:500]}")
+    # Ny granskning
+    st, body = api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                   "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+    if not check("skapa ny granskning", st, body):
+        return
+    sid = body["data"]["id"]
+    st, body = api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+        "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}},
+        "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+    if not check("lägg till version i granskning", st, body):
+        return
+    st, body = api("PATCH", f"/v1/reviewSubmissions/{sid}", {
+        "data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}})
+    check("skicka till granskning", st, body)
 
 
 if __name__ == "__main__":
