@@ -36,6 +36,7 @@ export const StreamsSchema = z.object({
 
 export const UploadSchema = z.object({
   clientVersion: z.number().int().nullish(),
+  diag: z.record(z.string(), z.unknown()).nullish(),
   workoutId: z.string().min(1).max(100),
   activity: z.string().max(80),
   start: z.string(),
@@ -79,13 +80,13 @@ export async function storeStreams(userId: string, u: Upload) {
   const packed = packStreams(streams);
 
   await q.query(
-    `INSERT INTO workout_streams (user_id, workout_id, activity, start_at, end_at, duration_s, distance_m, indoor, data_gz, bytes, analysis, analysis_version, client_version)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13)
+    `INSERT INTO workout_streams (user_id, workout_id, activity, start_at, end_at, duration_s, distance_m, indoor, data_gz, bytes, analysis, analysis_version, client_version, diag)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, $14::jsonb)
      ON CONFLICT (user_id, workout_id) DO UPDATE SET activity = EXCLUDED.activity, start_at = EXCLUDED.start_at, end_at = EXCLUDED.end_at,
        duration_s = EXCLUDED.duration_s, distance_m = EXCLUDED.distance_m, indoor = EXCLUDED.indoor, data_gz = EXCLUDED.data_gz,
        bytes = EXCLUDED.bytes, analysis = EXCLUDED.analysis, analysis_version = EXCLUDED.analysis_version,
-       client_version = EXCLUDED.client_version, updated_at = now()`,
-    [userId, u.workoutId, u.activity, u.start, u.end, u.durationS, u.distanceM ?? null, u.indoor ?? null, packed, packed.length, JSON.stringify(analysis), ANALYSIS_VERSION, u.clientVersion ?? 1]
+       client_version = EXCLUDED.client_version, diag = EXCLUDED.diag, updated_at = now()`,
+    [userId, u.workoutId, u.activity, u.start, u.end, u.durationS, u.distanceM ?? null, u.indoor ?? null, packed, packed.length, JSON.stringify(analysis), ANALYSIS_VERSION, u.clientVersion ?? 1, u.diag ? JSON.stringify(u.diag) : null]
   );
   await saveEfforts(userId, u.workoutId, u.start, analysis.best_efforts);
   return { workoutId: u.workoutId, bytes: packed.length, distance_m: analysis.summary.distance_m, splits: analysis.splits_km.length };
@@ -115,13 +116,14 @@ export type StoredWorkout = {
   meta: WorkoutMeta;
   streams: Streams;
   analysis: ReturnType<typeof analyze>;
+  upload: { client_version: number; updated_at: string; bytes: number; diag: unknown };
 };
 
 /** Hämtar ett pass med serier; räknar om analysen om algoritmen har uppdaterats. */
 export async function loadWorkout(userId: string, workoutId: string): Promise<StoredWorkout | null> {
   const q = sql();
   const [row] = await q.query(
-    `SELECT activity, start_at, end_at, duration_s, distance_m, indoor, data_gz, analysis, analysis_version
+    `SELECT activity, start_at, end_at, duration_s, distance_m, indoor, data_gz, analysis, analysis_version, client_version, updated_at, bytes, diag
        FROM workout_streams WHERE user_id = $1 AND workout_id = $2`,
     [userId, workoutId]
   );
@@ -146,7 +148,13 @@ export async function loadWorkout(userId: string, workoutId: string): Promise<St
     ]);
     await saveEfforts(userId, workoutId, meta.start, analysis.best_efforts);
   }
-  return { meta, streams, analysis };
+  const upload = {
+    client_version: Number(row.client_version),
+    updated_at: new Date(row.updated_at as string).toISOString(),
+    bytes: Number(row.bytes),
+    diag: row.diag ?? null,
+  };
+  return { meta, streams, analysis, upload };
 }
 
 /** Räknar om analysen för pass med gammal version (körs i bakgrunden från best efforts-verktyget, max n st). */

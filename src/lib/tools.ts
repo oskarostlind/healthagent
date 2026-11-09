@@ -333,6 +333,7 @@ export const TOOLS: Tool[] = [
         end_local: localTime(w.meta.end),
         indoor: w.meta.indoor ?? undefined,
         ...a,
+        upload: w.upload,
         units: "m, s, bpm, W, steg/min; tempo mm:ss/km (från rörelsetid); start_s = sekunder från passets start",
       };
     },

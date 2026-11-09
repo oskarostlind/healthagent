@@ -32,6 +32,7 @@ private struct StreamsOut: Encodable {
 
 private struct UploadOut: Encodable {
     let clientVersion = StreamConfig.clientVersion
+    var diag: [String: String] = [:]
     let workoutId: String
     let activity: String
     let start: String
@@ -61,7 +62,7 @@ enum StreamConfig {
     }()
     /// Löpning först, sedan promenad/vandring, cykel, skidor.
     /// Höjs när uppladdningen ändras, så att servern ber om nya serier för pass från äldre versioner.
-    static let clientVersion = 2
+    static let clientVersion = 3
     static let priority: [HKWorkoutActivityType] = [.running, .walking, .hiking, .cycling, .crossCountrySkiing, .downhillSkiing, .snowboarding]
 }
 
@@ -164,9 +165,13 @@ extension SyncEngine {
         let mps = HKUnit.meter().unitDivided(by: .second())
 
         var st = StreamsOut()
+        var diag: [String: String] = ["workoutSource": workoutSource, "build": (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "?"]
 
         // Puls (alla källor; i praktiken klockan)
-        let hr = await quantities(.heartRate, unit: bpm, w)
+        let (hr, hrErr) = await quantitiesE(.heartRate, unit: bpm, w)
+        if let hrErr { diag["hrError"] = hrErr }
+        diag["hrRaw"] = String(hr.count)
+        diag["hrSources"] = Set(hr.map(\.source)).sorted().joined(separator: ",")
         if !hr.isEmpty {
             var s = S()
             for q in prefer(hr, source: workoutSource) { s.t.append(off(q.start)); s.v.append((q.value * 10).rounded() / 10) }
@@ -187,6 +192,7 @@ extension SyncEngine {
         }()
         if let distType {
             let d = await quantities(distType, unit: .meter(), w)
+            diag["distRaw"] = String(d.count)
             if !d.isEmpty {
                 var s = IS()
                 for q in prefer(d, source: workoutSource) { s.t0.append(off(q.start)); s.t1.append(off(q.end)); s.v.append((q.value * 100).rounded() / 100) }
@@ -223,6 +229,8 @@ extension SyncEngine {
 
         // GPS-rutt
         let locations = await routeLocations(w)
+        diag["locations"] = String(locations.count)
+        if let e = UserDefaults.standard.string(forKey: "lastRouteError") { diag["routeError"] = e }
         if locations.isEmpty, indoor != true, Date().timeIntervalSince(w.endDate) < 6 * 3600, kind != .walking {
             // Rutten sparas ibland en stund efter passet – försök igen vid nästa synk.
             return nil
@@ -253,7 +261,7 @@ extension SyncEngine {
             }
         }
 
-        return UploadOut(
+        var out = UploadOut(
             workoutId: w.uuid.uuidString,
             activity: activityLabel(kind),
             start: Fmt.iso(w.startDate),
@@ -263,6 +271,8 @@ extension SyncEngine {
             indoor: indoor,
             streams: st
         )
+        out.diag = diag
+        return out
     }
 
     /// Använd bara sampel från passets källa (klockan) om sådana finns.
@@ -274,12 +284,17 @@ extension SyncEngine {
 
     /// Alla kvantiteter inom passet, med serie-sampel uppdelade i sina enskilda värden.
     private func quantities(_ id: HKQuantityTypeIdentifier, unit: HKUnit, _ w: HKWorkout) async -> [Q] {
+        await quantitiesE(id, unit: unit, w).0
+    }
+
+    private func quantitiesE(_ id: HKQuantityTypeIdentifier, unit: HKUnit, _ w: HKWorkout) async -> ([Q], String?) {
         let type = HKQuantityType(id)
         let predicate = HKQuery.predicateForSamples(withStart: w.startDate, end: w.endDate, options: [])
         let start = w.startDate
         let end = w.endDate
         let box = Box<[Q]>([])
-        return await withCheckedContinuation { (cont: CheckedContinuation<[Q], Never>) in
+        let err = Box<String?>(nil)
+        return await withCheckedContinuation { (cont: CheckedContinuation<([Q], String?), Never>) in
             let resumed = Box(false)
             let query = HKQuantitySeriesSampleQuery(quantityType: type, predicate: predicate) { _, quantity, interval, sample, done, error in
                 box.lock.lock()
@@ -287,11 +302,13 @@ extension SyncEngine {
                     box.value.append(Q(start: interval.start, end: interval.end, value: quantity.doubleValue(for: unit),
                                        source: sample.sourceRevision.source.bundleIdentifier))
                 }
+                if let error { err.value = error.localizedDescription }
                 let finish = (done || error != nil) && !resumed.value
                 if finish { resumed.value = true }
                 let result = box.value
+                let e = err.value
                 box.lock.unlock()
-                if finish { cont.resume(returning: result) }
+                if finish { cont.resume(returning: (result, e)) }
             }
             query.includeSample = true // annars är sample nil och källan okänd
             store.execute(query)
@@ -301,7 +318,8 @@ extension SyncEngine {
     private func routeLocations(_ w: HKWorkout) async -> [CLLocation] {
         let routes: [HKWorkoutRoute] = await withCheckedContinuation { cont in
             let q = HKSampleQuery(sampleType: HKSeriesType.workoutRoute(), predicate: HKQuery.predicateForObjects(from: w),
-                                  limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
+                                  limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, error in
+                if let error { UserDefaults.standard.set(error.localizedDescription, forKey: "lastRouteError") }
                 cont.resume(returning: (samples as? [HKWorkoutRoute]) ?? [])
             }
             store.execute(q)
