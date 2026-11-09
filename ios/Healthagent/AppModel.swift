@@ -16,6 +16,7 @@ final class AppModel: ObservableObject {
     @Published var signedIn = Session.token != nil
     @Published var healthRequested = SyncEngine.shared.hasRequestedAuthorization
     @Published var isSyncing = false
+    var isUploadingStreams = false
     @Published var isWorking = false
     @Published var status: String = ""
     @Published var lastSync: Date? = UserDefaults.standard.object(forKey: "lastSync") as? Date
@@ -46,7 +47,11 @@ final class AppModel: ObservableObject {
             guard signedIn else { return }
             await refreshAccount()
             guard healthRequested else { return }
-            if let last = lastSync, Date().timeIntervalSince(last) < 10 * 60 { return }
+            await SyncEngine.shared.requestMissingAuthorizationIfNeeded()
+            if let last = lastSync, Date().timeIntervalSince(last) < 10 * 60 {
+                await uploadStreams()
+                return
+            }
             await sync(days: lastSync == nil ? 365 : 7, reason: "app-open")
         }
     }
@@ -156,6 +161,7 @@ final class AppModel: ObservableObject {
             lastSync = Date()
             status = "Klart: \(result.metrics) värden, \(result.workouts) pass, \(result.nights) nätter."
             await refreshAccount()
+            await uploadStreams()
         } catch SyncError.unauthorized {
             signOut()
             status = "Du har loggats ut. Logga in igen."
@@ -163,6 +169,24 @@ final class AppModel: ObservableObject {
             status = "Fel: \(error.localizedDescription)"
         }
         lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date
+    }
+}
+
+extension AppModel {
+    /// Laddar upp rådata (serier, rutt) för pass som saknas på servern, i omgångar så länge appen är öppen.
+    func uploadStreams() async {
+        guard signedIn, Demo.screen == nil, !isUploadingStreams else { return }
+        isUploadingStreams = true
+        defer { isUploadingStreams = false }
+        let base = status
+        var total = 0
+        for _ in 0..<60 {
+            let r = await SyncEngine.shared.uploadPendingStreams(max: 5)
+            total += r.sent
+            if r.sent == 0 || r.remaining == 0 { break }
+            status = "Laddar upp passdetaljer… \(total) klara, \(r.remaining) kvar."
+        }
+        if total > 0 { status = base.isEmpty ? "Passdetaljer uppladdade: \(total) pass." : base + " Passdetaljer: \(total) pass." }
     }
 }
 

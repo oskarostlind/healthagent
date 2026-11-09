@@ -3,6 +3,8 @@
  * Datum är lokala dagar (Europe/Stockholm) som YYYY-MM-DD.
  */
 import { ensureSchema, sql } from "./db";
+import { buildGrid, DEFAULT_ZONES, downsample, fmtDuration, fmtPace, STREAM_FIELDS, zones } from "./analysis";
+import { effortKey, loadWorkout, refreshStale } from "./streams";
 
 type Args = Record<string, unknown>;
 type Tool = {
@@ -213,7 +215,7 @@ export const TOOLS: Tool[] = [
     name: "list_workouts",
     title: "Träningspass",
     description:
-      "Listar träningspass (från Apple Watch/Hälsa) med typ, start, längd, distans, kalorier, snitt-/maxpuls, höjdmeter, effekt och tempo. Tider i lokal tid.",
+      "Listar träningspass (från Apple Watch/Hälsa) med workout_id, typ, start, längd, distans, kalorier, snitt-/maxpuls, höjdmeter, effekt och tempo. Tider i lokal tid. has_streams = rådata finns, så get_workout_detail och get_workout_streams fungerar för passet.",
     inputSchema: {
       type: "object",
       properties: {
@@ -227,14 +229,15 @@ export const TOOLS: Tool[] = [
       const limit = int(args.limit, 100, 1, 500);
       const activity = typeof args.activity === "string" && args.activity ? `%${args.activity.toLowerCase()}%` : null;
       const rows = await sql().query(
-        `SELECT activity, to_char(start_at AT TIME ZONE '${TZ}', 'YYYY-MM-DD HH24:MI') AS start_local,
+        `SELECT w.id AS workout_id, activity, to_char(start_at AT TIME ZONE '${TZ}', 'YYYY-MM-DD HH24:MI') AS start_local,
                 round((duration_s/60.0)::numeric, 1) AS duration_min, round((distance_m/1000.0)::numeric, 2) AS distance_km,
                 active_kcal, avg_hr, max_hr, elevation_m, avg_power_w,
                 CASE WHEN distance_m > 0 AND activity IN ('running','walking','hiking') THEN
                   to_char(make_interval(secs => duration_s / (distance_m/1000.0)), 'MI:SS') END AS pace_per_km,
                 CASE WHEN avg_speed_mps > 0 THEN round((avg_speed_mps*3.6)::numeric, 1) END AS avg_speed_kmh,
-                indoor, source
-           FROM workouts
+                indoor, source,
+                EXISTS (SELECT 1 FROM workout_streams s WHERE s.user_id = w.user_id AND s.workout_id = w.id) AS has_streams
+           FROM workouts w
           WHERE user_id = $5 AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
             AND ($3::text IS NULL OR lower(activity) LIKE $3)
           ORDER BY start_at DESC LIMIT $4`,
@@ -296,7 +299,130 @@ export const TOOLS: Tool[] = [
       return { from, to, bucket, rows: clean(rows.map((r) => ({ ...r, period: dayStr(r.period) }))) };
     },
   },
+  {
+    name: "get_workout_detail",
+    title: "Passdetaljer",
+    description:
+      "Analys av ett pass inifrån (kräver has_streams i list_workouts): sammanfattning (distans, total tid och rörelsetid, tempo, puls, höjdmeter, effekt, kadens, steglängd, markkontakttid), km-tider (tid, tempo mm:ss/km från rörelsetid, snitt-/maxpuls, höjd upp/ned, effekt, kadens; sista ofullständiga km som egen rad), varv/intervaller, pauser, tid i pulszoner, pulsdrift (första mot andra halvan) och best efforts i passet. Tider (start_s) är sekunder från passets start.",
+    inputSchema: {
+      type: "object",
+      required: ["workout_id"],
+      properties: {
+        workout_id: { type: "string", description: "workout_id från list_workouts." },
+        zones: {
+          type: "array",
+          items: { type: "number" },
+          description: `Valfria pulszonsgränser i bpm, 6 värden (Z1 start … Z5 slut). Standard ${DEFAULT_ZONES.join(", ")}.`,
+        },
+      },
+    },
+    async run(args: Args, uid: string) {
+      const id = String(args.workout_id ?? "");
+      const w = await loadWorkout(uid, id);
+      if (!w) {
+        const [row] = await sql().query(`SELECT id FROM workouts WHERE user_id = $1 AND id = $2`, [uid, id]);
+        throw new Error(row ? "Rådata saknas för passet ännu. Öppna Healthagent på telefonen så laddas serierna upp." : "Okänt workout_id.");
+      }
+      const a = { ...w.analysis };
+      const zb = Array.isArray(args.zones) ? args.zones.map(Number).filter(Number.isFinite) : null;
+      if (zb && zb.length >= 2) a.hr_zones = zones(buildGrid(w.streams, w.meta), [...zb].sort((x, y) => x - y));
+      return {
+        workout_id: id,
+        activity: w.meta.activity,
+        start_local: localTime(w.meta.start),
+        end_local: localTime(w.meta.end),
+        indoor: w.meta.indoor ?? undefined,
+        ...a,
+        units: "m, s, bpm, W, steg/min; tempo mm:ss/km (från rörelsetid); start_s = sekunder från passets start",
+      };
+    },
+  },
+  {
+    name: "get_workout_streams",
+    title: "Passets serier",
+    description:
+      "Nedsamplad tidsserie för ett pass (en rad per intervall): t_s, distans, puls, tempo/fart, effekt, kadens, höjd, steglängd, markkontakttid, vertikal rörelse och (valfritt) koordinater. Max ~500 rader; intervallet höjs automatiskt för långa pass. Koordinater klipps bort de första och sista 300 m.",
+    inputSchema: {
+      type: "object",
+      required: ["workout_id"],
+      properties: {
+        workout_id: { type: "string" },
+        interval_s: { type: "integer", minimum: 1, maximum: 600, description: "Sekunder per rad, standard 15." },
+        fields: {
+          type: "array",
+          items: { type: "string", enum: [...STREAM_FIELDS] },
+          description: "Standard: distance, hr, pace, power, cadence, altitude.",
+        },
+      },
+    },
+    async run(args: Args, uid: string) {
+      const id = String(args.workout_id ?? "");
+      const w = await loadWorkout(uid, id);
+      if (!w) throw new Error("Rådata saknas för passet (eller okänt workout_id).");
+      const fields = Array.isArray(args.fields) ? args.fields.map(String) : [];
+      return {
+        workout_id: id,
+        activity: w.meta.activity,
+        start_local: localTime(w.meta.start),
+        ...downsample(w.streams, w.meta, int(args.interval_s, 15, 1, 600), fields),
+      };
+    },
+  },
+  {
+    name: "get_best_efforts",
+    title: "Best efforts",
+    description:
+      "Snabbaste tider på standarddistanser (400 m, 1 km, 1 mile, 5 km, 10 km, halvmaraton, 30 km, maraton) uppmätta inne i löppass, med glidande fönster. Med 'distance': topplista för den distansen. Utan: bästa tid per distans i perioden.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        distance: { type: "string", description: "T.ex. '5k', '1k', '400m', 'mile', '10k', 'halvmara', 'maraton'." },
+        ...dateProps,
+        limit: { type: "integer", minimum: 1, maximum: 50, description: "Antal i topplistan, standard 10." },
+      },
+    },
+    async run(args: Args, uid: string) {
+      await refreshStale(uid);
+      const from = typeof args.from === "string" && DAY_RE.test(args.from) ? args.from : "2000-01-01";
+      const to = typeof args.to === "string" && DAY_RE.test(args.to) ? args.to : today();
+      const limit = int(args.limit, 10, 1, 50);
+      const q = sql();
+      const fmt = (r: Record<string, unknown>) => ({
+        effort: r.effort,
+        time: fmtDuration(Number(r.time_s)),
+        time_s: Number(r.time_s),
+        pace: fmtPace((Number(r.time_s) / Number(r.distance_m)) * 1000),
+        avg_hr: r.avg_hr == null ? undefined : Math.round(Number(r.avg_hr)),
+        date_local: localTime(new Date(r.workout_start as string).toISOString()),
+        workout_id: r.workout_id,
+        starts_after: fmtDuration(Number(r.start_s)),
+      });
+      if (typeof args.distance === "string" && args.distance) {
+        const d = effortKey(args.distance);
+        if (!d) throw new Error("Okänd distans. Använd 400m, 1k, mile, 5k, 10k, halvmara, 30k eller maraton.");
+        const rows = await q.query(
+          `SELECT * FROM workout_best_efforts WHERE user_id = $1 AND effort = $2
+             AND (workout_start AT TIME ZONE '${TZ}')::date BETWEEN $3 AND $4 ORDER BY time_s LIMIT $5`,
+          [uid, d.key, from, to, limit]
+        );
+        return { distance: d.key, from, to, efforts: rows.map(fmt) };
+      }
+      const rows = await q.query(
+        `SELECT DISTINCT ON (effort) * FROM workout_best_efforts WHERE user_id = $1
+            AND (workout_start AT TIME ZONE '${TZ}')::date BETWEEN $2 AND $3 ORDER BY effort, time_s`,
+        [uid, from, to]
+      );
+      const order = ["400m", "1k", "1mile", "5k", "10k", "half_marathon", "30k", "marathon"];
+      rows.sort((a, b) => order.indexOf(a.effort as string) - order.indexOf(b.effort as string));
+      return { from, to, best: rows.map(fmt) };
+    },
+  },
 ];
+
+function localTime(iso: string): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .format(new Date(iso));
+}
 
 export async function callTool(name: string, args: Args, userId: string) {
   const tool = TOOLS.find((t) => t.name === name);

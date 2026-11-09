@@ -133,6 +133,36 @@ const SCHEMA = [
      nights int NOT NULL DEFAULT 0
    )`,
   `CREATE INDEX IF NOT EXISTS sync_log_user_at ON sync_log (user_id, at DESC)`,
+  // Rådata per pass (komprimerad JSON) + beräknad analys
+  `CREATE TABLE IF NOT EXISTS workout_streams (
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     workout_id text NOT NULL,
+     activity text NOT NULL,
+     start_at timestamptz NOT NULL,
+     end_at timestamptz NOT NULL,
+     duration_s double precision NOT NULL,
+     distance_m double precision,
+     indoor boolean,
+     data_gz text NOT NULL,
+     bytes int NOT NULL,
+     analysis jsonb,
+     analysis_version int NOT NULL DEFAULT 0,
+     updated_at timestamptz NOT NULL DEFAULT now(),
+     PRIMARY KEY (user_id, workout_id)
+   )`,
+  `CREATE INDEX IF NOT EXISTS workout_streams_user_start ON workout_streams (user_id, start_at)`,
+  `CREATE TABLE IF NOT EXISTS workout_best_efforts (
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     workout_id text NOT NULL,
+     effort text NOT NULL,
+     distance_m double precision NOT NULL,
+     time_s double precision NOT NULL,
+     start_s double precision,
+     avg_hr double precision,
+     workout_start timestamptz NOT NULL,
+     PRIMARY KEY (user_id, workout_id, effort)
+   )`,
+  `CREATE INDEX IF NOT EXISTS workout_best_efforts_rank ON workout_best_efforts (user_id, effort, time_s)`,
 ];
 
 export function ensureSchema(): Promise<void> {

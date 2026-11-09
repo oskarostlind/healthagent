@@ -24,7 +24,7 @@ struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     Point(icon: "heart.text.square", title: "Läser från Apple Hälsa",
-                          text: "Dagliga sammanställningar av aktivitet, puls, HRV, blodsyre, VO2max m.m., dina träningspass och din sömn – bara de kategorier du godkänner.")
+                          text: "Dagliga sammanställningar av aktivitet, puls, HRV, blodsyre, VO2max m.m., din sömn och dina träningspass med detaljer (puls, tempo och GPS-rutt under passet) – bara de kategorier du godkänner.")
                     Point(icon: "lock.icloud", title: "Lagras på ditt konto i EU",
                           text: "Datan skickas krypterat till Healthagents server (Frankfurt) och kopplas till ditt Apple-ID. Ingen reklam, ingen spårning.")
                     Point(icon: "sparkles", title: "Delas med din AI när du kopplar den",

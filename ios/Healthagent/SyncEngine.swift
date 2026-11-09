@@ -115,6 +115,7 @@ actor SyncEngine {
     nonisolated let store = HKHealthStore()
     private var running = false
     private var lastRun: Date?
+    var streamsRunning = false
 
     nonisolated var hasRequestedAuthorization: Bool {
         UserDefaults.standard.bool(forKey: "hkRequested")
@@ -125,7 +126,7 @@ actor SyncEngine {
         set.insert(HKObjectType.workoutType())
         set.insert(HKCategoryType(.sleepAnalysis))
         set.insert(HKQuantityType(.cyclingPower))
-        return set
+        return set.union(streamReadTypes)
     }
 
     func requestAuthorization() async throws {
@@ -177,6 +178,9 @@ actor SyncEngine {
 
         lastRun = Date()
         UserDefaults.standard.set(Date(), forKey: "lastSync")
+        if reason == "observer" || reason == "bg-refresh" {
+            _ = await uploadPendingStreams(max: 2)
+        }
         return total
     }
 
@@ -363,7 +367,7 @@ enum Fmt {
     static func iso(_ d: Date) -> String { isoFormatter.string(from: d) }
 }
 
-private func activityName(_ t: HKWorkoutActivityType) -> String {
+func activityName(_ t: HKWorkoutActivityType) -> String {
     switch t {
     case .running: return "running"
     case .walking: return "walking"

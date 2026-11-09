@@ -8,7 +8,7 @@ export default function Privacy() {
   return (
     <Page>
       <h1 style={{ fontSize: 30, margin: "0 0 4px" }}>Integritetspolicy</h1>
-      <p style={muted}>Senast uppdaterad 30 oktober 2026 (lagt till ChatGPT)</p>
+      <p style={muted}>Senast uppdaterad 9 november 2026 (detaljer och GPS-rutter per träningspass)</p>
 
       <h2 style={h2}>Kort version</h2>
       <ul style={muted}>
@@ -36,12 +36,20 @@ export default function Privacy() {
           (sovtid och sömnstadier).
         </li>
         <li>
+          <strong>Detaljer per träningspass</strong> (löpning, promenad, vandring, cykel och skidor): mätpunkter under passet för
+          puls, distans, steg, fart, effekt och löpdynamik, passets händelser (pauser, varv, intervaller) och – om du godkänner
+          rutter i Apple Hälsa – passets GPS-rutt (tid, position, höjd, fart och noggrannhet). Detaljerna används för att räkna fram
+          km-tider, pulszoner och bästa tider. När en AI-assistent läser rutten klipps positionerna bort de första och sista 300
+          meterna av varje pass, så att start- och målpunkt (ofta din bostad) inte lämnas ut.
+        </li>
+        <li>
           <strong>Teknisk data:</strong> tidpunkt för synkningar, iOS-version och appversion.
         </li>
       </ul>
       <p style={muted}>
-        Vi hämtar inte enskilda mätpunkter, GPS-rutter, plats, journaler eller annan data utöver ovan. Healthagent skriver aldrig
-        till Apple Hälsa.
+        Vi hämtar ingen plats utanför dina träningspass, inga journaler och ingen annan data utöver ovan. Vill du inte dela
+        GPS-rutter kan du stänga av &quot;Träningsrutter&quot; för Healthagent i Hälsa-appen (Delning → Appar). Healthagent skriver
+        aldrig till Apple Hälsa.
       </p>
 
       <h2 style={h2}>Varför och med vilken rättslig grund</h2>
