@@ -7,7 +7,7 @@
  * Ur rutnätet beräknas km-tider, varv, zoner, pulsdrift och best efforts.
  */
 
-export const ANALYSIS_VERSION = 1;
+export const ANALYSIS_VERSION = 2;
 
 export type Series = { t: number[]; v: number[] };
 export type IntervalSeries = { t0: number[]; t1: number[]; v: number[] };
@@ -403,9 +403,11 @@ export function laps(st: Streams, g: Grid, paced: boolean): { source: string; pa
       parts: st.activities.map((a, i) => part(g, `${i + 1}: ${a.type}`, a.t0, Math.min(a.t1, g.n - 1), paced)),
     };
   }
-  // 2) Segment-händelser (Träning-appens segment)
-  const segs = (st.events ?? []).filter((e) => e.type === "segment" && e.t1 > e.t0);
-  if (segs.length) {
+  // 2) Segment-händelser. Träning-appen lägger automatiskt in km- och mile-delar som överlappande segment –
+  //    de är inga varv (km-tiderna räknas ändå ut separat). Bara icke-överlappande segment räknas som varv.
+  const segs = (st.events ?? []).filter((e) => e.type === "segment" && e.t1 > e.t0).sort((a, b) => a.t0 - b.t0);
+  const overlapping = segs.some((e, i) => i > 0 && e.t0 < segs[i - 1].t1 - 1);
+  if (segs.length && !overlapping) {
     return { source: "segment_events", parts: segs.map((e, i) => part(g, `segment ${i + 1}`, e.t0, Math.min(e.t1, g.n - 1), paced)) };
   }
   // 3) Varv-händelser (lap = ett varv mellan två tryck)

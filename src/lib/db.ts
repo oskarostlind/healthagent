@@ -151,6 +151,7 @@ const SCHEMA = [
      PRIMARY KEY (user_id, workout_id)
    )`,
   `CREATE INDEX IF NOT EXISTS workout_streams_user_start ON workout_streams (user_id, start_at)`,
+  `ALTER TABLE workout_streams ADD COLUMN IF NOT EXISTS client_version int NOT NULL DEFAULT 1`,
   `CREATE TABLE IF NOT EXISTS workout_best_efforts (
      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      workout_id text NOT NULL,

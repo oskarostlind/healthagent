@@ -10,7 +10,9 @@ export async function GET(req: Request) {
   const userId = await userFromAppSession(req);
   if (!userId) return Response.json({ error: "unauthorized" }, { status: 401 });
   await ensureSchema();
-  const rows = await sql().query(`SELECT workout_id FROM workout_streams WHERE user_id = $1`, [userId]);
+  // Pass från äldre app-versioner (t.ex. utan mätpunkter) räknas som saknade när appen anger min_client.
+  const min = Number(new URL(req.url).searchParams.get("min_client") ?? "0") || 0;
+  const rows = await sql().query(`SELECT workout_id FROM workout_streams WHERE user_id = $1 AND client_version >= $2`, [userId, min]);
   return Response.json({ ids: rows.map((r) => r.workout_id) });
 }
 

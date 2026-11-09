@@ -31,6 +31,7 @@ private struct StreamsOut: Encodable {
 }
 
 private struct UploadOut: Encodable {
+    let clientVersion = StreamConfig.clientVersion
     let workoutId: String
     let activity: String
     let start: String
@@ -59,6 +60,8 @@ enum StreamConfig {
         return Calendar.current.date(from: c) ?? Date(timeIntervalSince1970: 1_762_128_000)
     }()
     /// Löpning först, sedan promenad/vandring, cykel, skidor.
+    /// Höjs när uppladdningen ändras, så att servern ber om nya serier för pass från äldre versioner.
+    static let clientVersion = 2
     static let priority: [HKWorkoutActivityType] = [.running, .walking, .hiking, .cycling, .crossCountrySkiing, .downhillSkiing, .snowboarding]
 }
 
@@ -93,7 +96,9 @@ extension SyncEngine {
         defer { streamsRunning = false }
 
         // Vilka pass har servern redan?
-        var req = URLRequest(url: url, timeoutInterval: 30)
+        var comps = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+        comps.queryItems = [URLQueryItem(name: "min_client", value: String(StreamConfig.clientVersion))]
+        var req = URLRequest(url: comps.url ?? url, timeoutInterval: 30)
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               (resp as? HTTPURLResponse)?.statusCode == 200,
@@ -288,6 +293,7 @@ extension SyncEngine {
                 box.lock.unlock()
                 if finish { cont.resume(returning: result) }
             }
+            query.includeSample = true // annars är sample nil och källan okänd
             store.execute(query)
         }
     }
