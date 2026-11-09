@@ -92,7 +92,7 @@ extension SyncEngine {
     func uploadPendingStreams(max maxCount: Int) async -> (sent: Int, remaining: Int) {
         guard HKHealthStore.isHealthDataAvailable(), let token = Session.token,
               let url = URL(string: Config.serverURL + "/api/workout-streams") else { return (0, 0) }
-        if streamsRunning { return (0, 0) }
+        if streamsRunning { return (0, -1) } // upptagen (t.ex. bakgrundssynk) – anroparen kan vänta och försöka igen
         streamsRunning = true
         defer { streamsRunning = false }
 

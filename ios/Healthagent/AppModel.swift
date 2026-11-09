@@ -182,6 +182,10 @@ extension AppModel {
         var total = 0
         for _ in 0..<60 {
             let r = await SyncEngine.shared.uploadPendingStreams(max: 5)
+            if r.remaining < 0 { // en bakgrundssynk laddar upp just nu
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                continue
+            }
             total += r.sent
             if r.sent == 0 || r.remaining == 0 { break }
             status = "Laddar upp passdetaljer… \(total) klara, \(r.remaining) kvar."
