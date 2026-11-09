@@ -60,7 +60,7 @@ export async function hrParams(uid: string, overrideMax?: number, overrideRest?:
 }
 
 export async function trainingLoad(uid: string, args: { from?: string; to?: string; hr_max?: number; hr_rest?: number }) {
-  await refreshStale(uid, 40); // äldre pass får pulshistogram (analys v4) i omgångar
+  await refreshStale(uid, 200, 10000); // äldre pass får pulshistogram (analys v4) i omgångar, max ~10 s per anrop
   const q = sql();
   const to = args.to ?? today();
   const from = args.from ?? addDays(to, -89);

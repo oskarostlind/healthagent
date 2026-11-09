@@ -7,7 +7,7 @@ import { baseUrl, userFromAccessToken } from "@/lib/auth";
 import { handleRpc, type Rpc } from "@/lib/mcp";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 function unauthorized(req: Request) {
   const meta = `${baseUrl(req)}/.well-known/oauth-protected-resource`;

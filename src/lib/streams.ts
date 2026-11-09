@@ -164,13 +164,19 @@ export async function loadWorkout(userId: string, workoutId: string): Promise<St
 }
 
 /** Räknar om analysen för pass med gammal version (körs i bakgrunden från best efforts-verktyget, max n st). */
-export async function refreshStale(userId: string, n = 25) {
+export async function refreshStale(userId: string, n = 25, budgetMs = 8000) {
+  const deadline = Date.now() + budgetMs;
   const rows = await sql().query(
-    `SELECT workout_id FROM workout_streams WHERE user_id = $1 AND analysis_version <> $2 LIMIT $3`,
+    `SELECT workout_id FROM workout_streams WHERE user_id = $1 AND analysis_version <> $2 ORDER BY start_at DESC LIMIT $3`,
     [userId, ANALYSIS_VERSION, n]
   );
-  for (const r of rows) await loadWorkout(userId, r.workout_id as string);
-  return rows.length;
+  let done = 0;
+  for (const r of rows) {
+    if (Date.now() > deadline) break;
+    await loadWorkout(userId, r.workout_id as string);
+    done++;
+  }
+  return done;
 }
 
 export function effortKey(input: string): (typeof BEST_EFFORT_DISTANCES)[number] | null {

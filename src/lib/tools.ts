@@ -394,7 +394,7 @@ export const TOOLS: Tool[] = [
       },
     },
     async run(args: Args, uid: string) {
-      await refreshStale(uid);
+      await refreshStale(uid, 200, 10000);
       const from = typeof args.from === "string" && DAY_RE.test(args.from) ? args.from : "2000-01-01";
       const to = typeof args.to === "string" && DAY_RE.test(args.to) ? args.to : today();
       const limit = int(args.limit, 10, 1, 50);
