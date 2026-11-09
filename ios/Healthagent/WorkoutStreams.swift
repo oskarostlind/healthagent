@@ -62,7 +62,7 @@ enum StreamConfig {
     }()
     /// Löpning först, sedan promenad/vandring, cykel, skidor.
     /// Höjs när uppladdningen ändras, så att servern ber om nya serier för pass från äldre versioner.
-    static let clientVersion = 3
+    static let clientVersion = 4
     static let priority: [HKWorkoutActivityType] = [.running, .walking, .hiking, .cycling, .crossCountrySkiing, .downhillSkiing, .snowboarding]
 }
 
@@ -174,7 +174,12 @@ extension SyncEngine {
         diag["hrSources"] = Set(hr.map(\.source)).sorted().joined(separator: ",")
         if !hr.isEmpty {
             var s = S()
-            for q in prefer(hr, source: workoutSource) { s.t.append(off(q.start)); s.v.append((q.value * 10).rounded() / 10) }
+            // Puls: alla källor (klockan skriver både via Hälsa och heartratecoordinatord) – dubbletter på samma tid tas bort.
+            var seen = Set<Double>()
+            for q in hr.sorted(by: { $0.start < $1.start }) {
+                let t = off(q.start)
+                if seen.insert(t).inserted { s.t.append(t); s.v.append((q.value * 10).rounded() / 10) }
+            }
             st.hr = s
         }
 
