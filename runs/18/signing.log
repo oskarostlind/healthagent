@@ -1,0 +1,28 @@
+[signing] sparat certifikat 43LTPT3MPY
+[signing] certifikat giltigt till 2027-10-29T20:15:10.000+00:00
+[signing] tog bort gammal profil 92X4MQLG5W
+[signing] capabilities: []
+[signing] slog på APPLE_ID_AUTH: 201
+[signing] slog på HEALTHKIT: 201
+[signing] profil 45c9a1f4-efc1-498b-afe3-9fc006ffa8b1 skapad
+::add-mask::67c19c08025cb17bb9854c980d775248
+  1) 9E9378BE495CB00A4B374A43DE596BD333F02AD9 "Apple Distribution: Oskar Östlind (YB37882LDC)"
+     1 valid identities found
+Dict {
+    get-task-allow = false
+    com.apple.developer.healthkit.background-delivery = true
+    com.apple.developer.healthkit = true
+    com.apple.developer.team-identifier = YB37882LDC
+    com.apple.developer.applesignin = Array {
+        Default
+    }
+    application-identifier = YB37882LDC.se.oskarostlind.healthagent
+    beta-reports-active = true
+    com.apple.developer.healthkit.access = Array {
+        health-records
+    }
+    keychain-access-groups = Array {
+        YB37882LDC.*
+        com.apple.token
+    }
+}
