@@ -7,7 +7,7 @@
  * Ur rutnätet beräknas km-tider, varv, zoner, pulsdrift och best efforts.
  */
 
-export const ANALYSIS_VERSION = 2;
+export const ANALYSIS_VERSION = 3;
 
 export type Series = { t: number[]; v: number[] };
 export type IntervalSeries = { t0: number[]; t1: number[]; v: number[] };
@@ -216,9 +216,15 @@ export function buildGrid(st: Streams, meta: WorkoutMeta): Grid {
   const pauses = pauseIntervals(st.events, meta.durationS);
   const paused = new Array(n).fill(false).map((_, s) => inAny(s, pauses));
 
+  // Distans: klockans distanssampel i första hand (samma källa som Apple Träning och Strava använder – fusion av GPS
+  // och accelerometer). GPS-rutten används bara om sampel saknas, t.ex. pass från andra appar.
   let src: Grid["distanceSource"] = "none";
   let track: { t: number[]; d: number[] } | null = null;
-  if (st.route && !meta.indoor) {
+  if (st.distance && st.distance.v.length >= 10) {
+    track = sampleDistance(st.distance);
+    if (track) src = "samples";
+  }
+  if (!track && st.route && !meta.indoor) {
     track = routeDistance(st.route, pauses);
     if (track) src = "route";
   }
