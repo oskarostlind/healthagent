@@ -5,6 +5,7 @@
 import { ensureSchema, sql } from "./db";
 import { buildGrid, DEFAULT_ZONES, downsample, fmtDuration, fmtPace, STREAM_FIELDS, zones } from "./analysis";
 import { effortKey, loadWorkout, refreshStale } from "./streams";
+import { createSegment, segmentEfforts, similarWorkouts } from "./routes";
 
 type Args = Record<string, unknown>;
 type Tool = {
@@ -12,6 +13,8 @@ type Tool = {
   title: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  /** Skrivande verktyg (t.ex. skapa segment). Standard: läsande. */
+  write?: "create" | "delete";
   run: (args: Args, userId: string) => Promise<unknown>;
 };
 
@@ -303,7 +306,7 @@ export const TOOLS: Tool[] = [
     name: "get_workout_detail",
     title: "Passdetaljer",
     description:
-      "Analys av ett pass inifrån (kräver has_streams i list_workouts): sammanfattning (distans, total tid och rörelsetid, tempo, puls, höjdmeter, effekt, kadens, steglängd, markkontakttid), km-tider (tid, tempo mm:ss/km från rörelsetid, snitt-/maxpuls, höjd upp/ned, effekt, kadens; sista ofullständiga km som egen rad), varv/intervaller, pauser, tid i pulszoner, pulsdrift (första mot andra halvan) och best efforts i passet. Tider (start_s) är sekunder från passets start.",
+      "Analys av ett pass inifrån (kräver has_streams i list_workouts): dagsform (vilopuls och HRV samma dag mot 28-dagars snitt, sömn natten före), sammanfattning (distans, total tid och rörelsetid, tempo, puls, höjdmeter, effekt, kadens, steglängd, markkontakttid), km-tider (tid, tempo mm:ss/km från rörelsetid, snitt-/maxpuls, höjd upp/ned, effekt, kadens; sista ofullständiga km som egen rad), varv/intervaller, pauser, tid i pulszoner, pulsdrift (första mot andra halvan) och best efforts i passet. Tider (start_s) är sekunder från passets start.",
     inputSchema: {
       type: "object",
       required: ["workout_id"],
@@ -333,6 +336,7 @@ export const TOOLS: Tool[] = [
         end_local: localTime(w.meta.end),
         indoor: w.meta.indoor ?? undefined,
         ...a,
+        day_context: await dayContext(uid, w.meta.start),
         upload: w.upload,
         units: "m, s, bpm, W, steg/min; tempo mm:ss/km (från rörelsetid); start_s = sekunder från passets start",
       };
@@ -418,7 +422,128 @@ export const TOOLS: Tool[] = [
       return { from, to, best: rows.map(fmt) };
     },
   },
+  {
+    name: "find_similar_workouts",
+    title: "Liknande pass",
+    description:
+      "Hittar pass på samma runda som ett givet pass (samma start/mål, liknande distans och rutt) för att jämföra form över tid: tempo, snittpuls, meter per pulsslag och pulsdrift per tillfälle.",
+    inputSchema: {
+      type: "object",
+      required: ["workout_id"],
+      properties: { workout_id: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50, description: "Standard 20." } },
+    },
+    async run(args: Args, uid: string) {
+      return similarWorkouts(uid, String(args.workout_id ?? ""), int(args.limit, 20, 1, 50));
+    },
+  },
+  {
+    name: "list_segments",
+    title: "Segment",
+    description: "Listar användarens sparade segment (egna sträckor, t.ex. en backe) med id, namn, längd och antal passager.",
+    inputSchema: { type: "object", properties: {} },
+    async run(_args: Args, uid: string) {
+      const rows = await sql().query(
+        `SELECT id AS segment_id, name, activity, round(length_m::numeric) AS length_m, created_at, source_workout_id FROM segments WHERE user_id = $1 ORDER BY created_at`,
+        [uid]
+      );
+      return { segments: clean(rows) };
+    },
+  },
+  {
+    name: "create_segment",
+    title: "Skapa segment",
+    write: "create",
+    description:
+      "Sparar ett eget segment (en sträcka) från en del av ett pass med GPS-rutt, angivet som start- och slutpunkt i km från passets start (t.ex. 2.3–3.1). Segmentet matchas sedan mot alla pass som passerar det, se get_segment_efforts. Hämta gärna get_workout_streams med fields ['distance','altitude'] först för att hitta rätt intervall.",
+    inputSchema: {
+      type: "object",
+      required: ["name", "workout_id", "start_km", "end_km"],
+      properties: {
+        name: { type: "string", description: "T.ex. 'Svartöbrinken'." },
+        workout_id: { type: "string" },
+        start_km: { type: "number", description: "Segmentets start, km från passets start." },
+        end_km: { type: "number", description: "Segmentets slut, km från passets start." },
+      },
+    },
+    async run(args: Args, uid: string) {
+      return createSegment(uid, {
+        name: String(args.name ?? "Segment"),
+        workout_id: String(args.workout_id ?? ""),
+        start_km: Number(args.start_km),
+        end_km: Number(args.end_km),
+      });
+    },
+  },
+  {
+    name: "delete_segment",
+    title: "Ta bort segment",
+    write: "delete",
+    description: "Tar bort ett sparat segment (passen påverkas inte).",
+    inputSchema: { type: "object", required: ["segment_id"], properties: { segment_id: { type: "string" } } },
+    async run(args: Args, uid: string) {
+      const rows = await sql().query(`DELETE FROM segments WHERE user_id = $1 AND id::text = $2 RETURNING name`, [uid, String(args.segment_id ?? "")]);
+      if (!rows.length) throw new Error("Okänt segment_id.");
+      return { deleted: rows[0].name };
+    },
+  },
+  {
+    name: "get_segment_efforts",
+    title: "Segmenttider",
+    description:
+      "Alla passager av ett sparat segment: datum, tid, tempo, snitt-/maxpuls och placering (rank). Bra för att följa formen på en backe eller en favoritsträcka.",
+    inputSchema: {
+      type: "object",
+      required: ["segment_id"],
+      properties: { segment_id: { type: "string" }, ...dateProps, limit: { type: "integer", minimum: 1, maximum: 200, description: "Standard 50 (senaste)." } },
+    },
+    async run(args: Args, uid: string) {
+      const from = typeof args.from === "string" && DAY_RE.test(args.from) ? args.from : undefined;
+      const to = typeof args.to === "string" && DAY_RE.test(args.to) ? args.to : undefined;
+      return segmentEfforts(uid, String(args.segment_id ?? ""), from, to, int(args.limit, 50, 1, 200));
+    },
+  },
 ];
+
+/** Dagsform kring ett pass: vilopuls och HRV samma dag mot 28-dagars snitt, sömn natten före (natten som slutar passdagen). */
+async function dayContext(uid: string, startIso: string) {
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(startIso));
+  const q = sql();
+  const metrics = await q.query(
+    `SELECT metric,
+            max(value) FILTER (WHERE day = $2) AS day_value,
+            avg(value) FILTER (WHERE day BETWEEN $2::date - 28 AND $2::date - 1) AS baseline_28d
+       FROM daily_metrics WHERE user_id = $1 AND metric = ANY($3) AND day BETWEEN $2::date - 28 AND $2
+      GROUP BY metric`,
+    [uid, day, ["resting_heart_rate_bpm", "hrv_sdnn_ms_avg"]]
+  );
+  const m = (k: string) => {
+    const r = metrics.find((x) => x.metric === k);
+    if (!r) return null;
+    const v = r.day_value == null ? null : Math.round(Number(r.day_value) * 10) / 10;
+    const b = r.baseline_28d == null ? null : Math.round(Number(r.baseline_28d) * 10) / 10;
+    return { day: v, baseline_28d: b, diff: v != null && b != null ? Math.round((v - b) * 10) / 10 : null };
+  };
+  const [sleep] = await q.query(
+    `SELECT night, asleep_min, deep_min, rem_min, awake_min, to_char(start_at AT TIME ZONE '${TZ}', 'HH24:MI') AS bedtime,
+            to_char(end_at AT TIME ZONE '${TZ}', 'HH24:MI') AS wake FROM sleep_nights WHERE user_id = $1 AND night = $2`,
+    [uid, day]
+  );
+  return {
+    day,
+    resting_hr_bpm: m("resting_heart_rate_bpm"),
+    hrv_sdnn_ms: m("hrv_sdnn_ms_avg"),
+    sleep_night_before: sleep
+      ? {
+          asleep_h: Math.round((Number(sleep.asleep_min) / 60) * 100) / 100,
+          deep_min: sleep.deep_min == null ? null : Math.round(Number(sleep.deep_min)),
+          rem_min: sleep.rem_min == null ? null : Math.round(Number(sleep.rem_min)),
+          awake_min: sleep.awake_min == null ? null : Math.round(Number(sleep.awake_min)),
+          bedtime: sleep.bedtime,
+          wake: sleep.wake,
+        }
+      : null,
+  };
+}
 
 function localTime(iso: string): string {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })

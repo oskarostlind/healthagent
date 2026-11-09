@@ -5,11 +5,11 @@ import { TOOLS, callTool } from "./tools";
 import { SCOPE } from "./oauth";
 
 const SUPPORTED = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER_INFO = { name: "healthagent", title: "Healthagent – Apple Hälsa", version: "2.2.0" };
+const SERVER_INFO = { name: "healthagent", title: "Healthagent – Apple Hälsa", version: "2.3.0" };
 const INSTRUCTIONS =
   "Användarens hälsodata från iPhone och Apple Watch (Apple Hälsa), synkad av appen Healthagent. Svara på samma språk som användaren. Datum är lokala dagar i Europe/Stockholm. " +
   "Börja gärna med get_sync_status eller get_overview. Använd list_metrics för att se vilka mått som finns. " +
-  "För ett enskilt pass: list_workouts → workout_id → get_workout_detail (km-tider, zoner, pulsdrift, best efforts) och get_workout_streams (tidsserie). get_best_efforts ger topplistor. Healthagent ger inte medicinska råd.";
+  "För ett enskilt pass: list_workouts → workout_id → get_workout_detail (km-tider, zoner, pulsdrift, best efforts, dagsform) och get_workout_streams (tidsserie). get_best_efforts ger topplistor, find_similar_workouts samma runda över tid, och egna segment skapas med create_segment och följs med get_segment_efforts. Healthagent ger inte medicinska råd.";
 
 export type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method?: string; params?: Record<string, unknown> };
 
@@ -35,12 +35,12 @@ export async function handleRpc(msg: Rpc, userId: string): Promise<Record<string
       return ok({});
     case "tools/list":
       return ok({
-        tools: TOOLS.map(({ name, title, description, inputSchema }) => ({
+        tools: TOOLS.map(({ name, title, description, inputSchema, write }) => ({
           name,
           title,
           description,
           inputSchema,
-          annotations: { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+          annotations: { title, readOnlyHint: !write, destructiveHint: write === "delete", idempotentHint: !write || write === "delete", openWorldHint: false },
           // ChatGPT (Apps SDK): verktyget kräver OAuth-inloggning.
           securitySchemes: [{ type: "oauth2", scopes: [SCOPE] }],
           _meta: { securitySchemes: [{ type: "oauth2", scopes: [SCOPE] }] },

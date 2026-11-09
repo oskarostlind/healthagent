@@ -64,7 +64,7 @@ export function fmtDuration(sec: number | null | undefined): string | null {
 const r1 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10) / 10);
 const r0 = (x: number | null | undefined) => (x == null || !Number.isFinite(x) ? null : Math.round(x));
 
-function haversine(lat1: number, lon1: number, lat2: number, lon2: number): number {
+export function haversine(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371008.8;
   const toR = Math.PI / 180;
   const dLat = (lat2 - lat1) * toR;
@@ -614,3 +614,18 @@ export function downsample(st: Streams, meta: WorkoutMeta, intervalS: number, fi
     data: rows,
   };
 }
+
+// ---------- geometri ----------
+
+export function geoOf(st: Streams) {
+  const r = st.route;
+  if (!r || r.t.length < 10) return null;
+  let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+  for (let i = 0; i < r.lat.length; i++) {
+    minLat = Math.min(minLat, r.lat[i]); maxLat = Math.max(maxLat, r.lat[i]);
+    minLon = Math.min(minLon, r.lon[i]); maxLon = Math.max(maxLon, r.lon[i]);
+  }
+  const last = r.lat.length - 1;
+  return { start_lat: r.lat[0], start_lon: r.lon[0], end_lat: r.lat[last], end_lon: r.lon[last], min_lat: minLat, max_lat: maxLat, min_lon: minLon, max_lon: maxLon };
+}
+

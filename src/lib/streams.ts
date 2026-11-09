@@ -5,7 +5,7 @@
 import { gunzipSync, gzipSync, inflateRawSync, inflateSync } from "node:zlib";
 import { z } from "zod";
 import { ensureSchema, sql } from "./db";
-import { analyze, ANALYSIS_VERSION, BEST_EFFORT_DISTANCES, type Streams, type WorkoutMeta } from "./analysis";
+import { analyze, ANALYSIS_VERSION, BEST_EFFORT_DISTANCES, geoOf, type Streams, type WorkoutMeta } from "./analysis";
 
 const MAX = 400_000;
 const nums = z.array(z.number().finite()).max(MAX);
@@ -89,6 +89,12 @@ export async function storeStreams(userId: string, u: Upload) {
     [userId, u.workoutId, u.activity, u.start, u.end, u.durationS, u.distanceM ?? null, u.indoor ?? null, packed, packed.length, JSON.stringify(analysis), ANALYSIS_VERSION, u.clientVersion ?? 1, u.diag ? JSON.stringify(u.diag) : null]
   );
   await saveEfforts(userId, u.workoutId, u.start, analysis.best_efforts);
+  const g = geoOf(streams);
+  await q.query(
+    `UPDATE workout_streams SET geo_done = true, start_lat = $3, start_lon = $4, end_lat = $5, end_lon = $6,
+            min_lat = $7, max_lat = $8, min_lon = $9, max_lon = $10 WHERE user_id = $1 AND workout_id = $2`,
+    [userId, u.workoutId, g?.start_lat ?? null, g?.start_lon ?? null, g?.end_lat ?? null, g?.end_lon ?? null, g?.min_lat ?? null, g?.max_lat ?? null, g?.min_lon ?? null, g?.max_lon ?? null]
+  );
   return { workoutId: u.workoutId, bytes: packed.length, distance_m: analysis.summary.distance_m, splits: analysis.splits_km.length };
 }
 

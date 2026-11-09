@@ -153,6 +153,26 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS workout_streams_user_start ON workout_streams (user_id, start_at)`,
   `ALTER TABLE workout_streams ADD COLUMN IF NOT EXISTS client_version int NOT NULL DEFAULT 1`,
   `ALTER TABLE workout_streams ADD COLUMN IF NOT EXISTS diag jsonb`,
+  `ALTER TABLE workout_streams ADD COLUMN IF NOT EXISTS geo_done boolean NOT NULL DEFAULT false`,
+  ...["start_lat", "start_lon", "end_lat", "end_lon", "min_lat", "max_lat", "min_lon", "max_lon"].map(
+    (c) => `ALTER TABLE workout_streams ADD COLUMN IF NOT EXISTS ${c} double precision`
+  ),
+  `CREATE TABLE IF NOT EXISTS segments (
+     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     name text NOT NULL,
+     activity text NOT NULL,
+     polyline jsonb NOT NULL,
+     length_m double precision NOT NULL,
+     min_lat double precision NOT NULL,
+     max_lat double precision NOT NULL,
+     min_lon double precision NOT NULL,
+     max_lon double precision NOT NULL,
+     source_workout_id text,
+     source_start_m double precision,
+     created_at timestamptz NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS segments_user ON segments (user_id)`,
   `CREATE TABLE IF NOT EXISTS workout_best_efforts (
      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      workout_id text NOT NULL,
