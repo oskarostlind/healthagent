@@ -7,7 +7,7 @@
  * Ur rutnätet beräknas km-tider, varv, zoner, pulsdrift och best efforts.
  */
 
-export const ANALYSIS_VERSION = 3;
+export const ANALYSIS_VERSION = 4;
 
 export type Series = { t: number[]; v: number[] };
 export type IntervalSeries = { t0: number[]; t1: number[]; v: number[] };
@@ -145,8 +145,46 @@ export type Grid = {
   vo: (number | null)[];
   moving: boolean[];
   paused: boolean[];
+  /** Kostnadsfaktor för lutningen per sekund (1 = plant); GAP-distans = distans × faktor. */
+  gapFactor: number[];
   distanceSource: "route" | "samples" | "none";
 };
+
+/**
+ * Relativ energikostnad för löpning i lutning g (%), jämfört med plant. Kvadratisk modell i linje med Stravas GAP
+ * (backe +10 % ≈ 1,48, utför −8 % ≈ 0,88 – brantare utför blir dyrare igen). Begränsas till ±25 %.
+ */
+export function gradeCost(gradePct: number): number {
+  const g = Math.max(-25, Math.min(25, gradePct));
+  return 1 + 0.03 * g + 0.0018 * g * g;
+}
+
+function gapFactors(dist: number[], alt: (number | null)[], n: number): number[] {
+  const out = new Array(n).fill(1);
+  // utjämnad höjd (glidande medel 9 s)
+  const sm: (number | null)[] = new Array(n).fill(null);
+  for (let i = 0; i < n; i++) {
+    let s = 0, c = 0;
+    for (let k = i - 4; k <= i + 4; k++) {
+      const v = alt[k];
+      if (v != null) { s += v; c++; }
+    }
+    if (c) sm[i] = s / c;
+  }
+  for (let i = 1; i < n; i++) {
+    // fönster runt i som täcker minst 20 m (max ±30 s)
+    let a = i, b = i;
+    while (dist[b] - dist[a] < 20 && (i - a < 30 || b - i < 30)) {
+      if (a > 0 && i - a < 30) a--;
+      if (b < n - 1 && b - i < 30) b++;
+      if (a === 0 && b === n - 1) break;
+    }
+    const dd = dist[b] - dist[a];
+    const ha = sm[a], hb = sm[b];
+    if (dd >= 10 && ha != null && hb != null) out[i] = gradeCost(((hb - ha) / dd) * 100);
+  }
+  return out;
+}
 
 /** Kumulativ distans från GPS-rutten. Punkter med dålig noggrannhet och sträckor under pauser hoppas över. */
 function routeDistance(route: Route, pauses: [number, number][]): { t: number[]; d: number[] } | null {
@@ -267,7 +305,8 @@ export function buildGrid(st: Streams, meta: WorkoutMeta): Grid {
     moving[s] = !paused[s] && (src === "none" ? true : v > 0.5);
   }
 
-  return { n, dist, hr, power, cadence, alt, lat, lon, stride, gct, vo, moving, paused, distanceSource: src };
+  const gapFactor = gapFactors(dist, alt, n);
+  return { n, dist, hr, power, cadence, alt, lat, lon, stride, gct, vo, moving, paused, gapFactor, distanceSource: src };
 }
 
 // ---------- statistik över ett intervall ----------
@@ -330,6 +369,8 @@ export type Part = {
   time_s: number;
   moving_time_s: number;
   pace: string | null;
+  /** Grade adjusted pace: motsvarande tempo på plan mark. */
+  gap: string | null;
   avg_speed_kmh: number | null;
   avg_hr: number | null;
   max_hr: number | null;
@@ -344,9 +385,15 @@ function part(g: Grid, label: string, t0: number, t1: number, paced: boolean): P
   const b = Math.min(g.n - 1, Math.ceil(t1));
   const d = distAt(g, t1) - distAt(g, t0);
   let mv = 0;
-  for (let i = a + 1; i <= b; i++) if (g.moving[i]) mv++;
+  let eq = 0;
+  for (let i = a + 1; i <= b; i++) {
+    if (!g.moving[i]) continue;
+    mv++;
+    eq += (g.dist[i] - g.dist[i - 1]) * g.gapFactor[i];
+  }
   mv = Math.min(mv, t1 - t0);
   const pace = paced && d > 20 ? (Math.max(mv, 1) / d) * 1000 : null;
+  const gap = paced && eq > 20 && g.alt.some((v) => v != null) ? (Math.max(mv, 1) / eq) * 1000 : null;
   const el = elevation(g.alt, a, b + 1);
   return {
     label,
@@ -355,6 +402,7 @@ function part(g: Grid, label: string, t0: number, t1: number, paced: boolean): P
     time_s: r0(t1 - t0)!,
     moving_time_s: r0(mv)!,
     pace: fmtPace(pace),
+    gap: fmtPace(gap),
     avg_speed_kmh: !paced && mv > 0 ? r1((d / mv) * 3.6) : null,
     avg_hr: r0(mean(g.hr, a, b + 1)),
     max_hr: r0(max(g.hr, a, b + 1)),
@@ -529,9 +577,21 @@ export function analyze(st: Streams, meta: WorkoutMeta, zoneBounds: number[] = D
   const efforts = paced ? bestEfforts(g) : [];
   const lp = laps(st, g, paced);
   const pausesList = pauseIntervals(st.events, meta.durationS);
+  let eq = 0;
+  for (let i = 1; i < g.n; i++) if (g.moving[i]) eq += (g.dist[i] - g.dist[i - 1]) * g.gapFactor[i];
+  const hasAlt = g.alt.some((v) => v != null);
+  // Puls-histogram (sekunder per slag/min) för träningsbelastning med valfri maxpuls/vilopuls i efterhand.
+  const hist: Record<string, number> = {};
+  for (let i = 0; i < g.n; i++) {
+    const v = g.hr[i];
+    if (v == null || g.paused[i]) continue;
+    const k = String(Math.round(v));
+    hist[k] = (hist[k] ?? 0) + 1;
+  }
 
   return {
     analysis_version: ANALYSIS_VERSION,
+    hr_hist: hist,
     summary: {
       distance_m: r0(total),
       distance_source: g.distanceSource,
@@ -543,6 +603,7 @@ export function analyze(st: Streams, meta: WorkoutMeta, zoneBounds: number[] = D
       paused_time_s: r0(pausesList.reduce((s, [a, b]) => s + (b - a), 0)),
       pace_moving: paced && total > 0 ? fmtPace((movingS / total) * 1000) : null,
       pace_elapsed: paced && total > 0 ? fmtPace((meta.durationS / total) * 1000) : null,
+      gap_moving: paced && hasAlt && eq > 0 ? fmtPace((movingS / eq) * 1000) : null,
       avg_speed_kmh: !paced && movingS > 0 ? r1((total / movingS) * 3.6) : null,
       avg_hr: r0(mean(g.hr, 0, g.n)),
       max_hr: hrVals.length ? r0(Math.max(...hrVals)) : null,

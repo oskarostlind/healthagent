@@ -6,6 +6,7 @@ import { ensureSchema, sql } from "./db";
 import { buildGrid, DEFAULT_ZONES, downsample, fmtDuration, fmtPace, STREAM_FIELDS, zones } from "./analysis";
 import { effortKey, loadWorkout, refreshStale } from "./streams";
 import { createSegment, segmentEfforts, similarWorkouts } from "./routes";
+import { hrParams, trainingLoad, trimpFromHist } from "./load";
 
 type Args = Record<string, unknown>;
 type Tool = {
@@ -306,7 +307,7 @@ export const TOOLS: Tool[] = [
     name: "get_workout_detail",
     title: "Passdetaljer",
     description:
-      "Analys av ett pass inifrån (kräver has_streams i list_workouts): dagsform (vilopuls och HRV samma dag mot 28-dagars snitt, sömn natten före), sammanfattning (distans, total tid och rörelsetid, tempo, puls, höjdmeter, effekt, kadens, steglängd, markkontakttid), km-tider (tid, tempo mm:ss/km från rörelsetid, snitt-/maxpuls, höjd upp/ned, effekt, kadens; sista ofullständiga km som egen rad), varv/intervaller, pauser, tid i pulszoner, pulsdrift (första mot andra halvan) och best efforts i passet. Tider (start_s) är sekunder från passets start.",
+      "Analys av ett pass inifrån (kräver has_streams i list_workouts): GAP (backjusterat tempo) totalt och per km, träningsbelastning (TRIMP), dagsform (vilopuls och HRV samma dag mot 28-dagars snitt, sömn natten före), sammanfattning (distans, total tid och rörelsetid, tempo, puls, höjdmeter, effekt, kadens, steglängd, markkontakttid), km-tider (tid, tempo mm:ss/km från rörelsetid, snitt-/maxpuls, höjd upp/ned, effekt, kadens; sista ofullständiga km som egen rad), varv/intervaller, pauser, tid i pulszoner, pulsdrift (första mot andra halvan) och best efforts i passet. Tider (start_s) är sekunder från passets start.",
     inputSchema: {
       type: "object",
       required: ["workout_id"],
@@ -326,7 +327,7 @@ export const TOOLS: Tool[] = [
         const [row] = await sql().query(`SELECT id FROM workouts WHERE user_id = $1 AND id = $2`, [uid, id]);
         throw new Error(row ? "Rådata saknas för passet ännu. Öppna Healthagent på telefonen så laddas serierna upp." : "Okänt workout_id.");
       }
-      const a = { ...w.analysis };
+      const { hr_hist, ...a } = w.analysis as typeof w.analysis & { hr_hist?: Record<string, number> };
       const zb = Array.isArray(args.zones) ? args.zones.map(Number).filter(Number.isFinite) : null;
       if (zb && zb.length >= 2) a.hr_zones = zones(buildGrid(w.streams, w.meta), [...zb].sort((x, y) => x - y));
       return {
@@ -336,6 +337,12 @@ export const TOOLS: Tool[] = [
         end_local: localTime(w.meta.end),
         indoor: w.meta.indoor ?? undefined,
         ...a,
+        training_load: hr_hist && Object.keys(hr_hist).length
+          ? await (async () => {
+              const p = await hrParams(uid);
+              return { trimp: Math.round(trimpFromHist(hr_hist, p.rest, p.max)), hr_max: p.max, hr_rest: p.rest };
+            })()
+          : null,
         day_context: await dayContext(uid, w.meta.start),
         upload: w.upload,
         units: "m, s, bpm, W, steg/min; tempo mm:ss/km (från rörelsetid); start_s = sekunder från passets start",
@@ -420,6 +427,26 @@ export const TOOLS: Tool[] = [
       const order = ["400m", "1k", "1mile", "5k", "10k", "half_marathon", "30k", "marathon"];
       rows.sort((a, b) => order.indexOf(a.effort as string) - order.indexOf(b.effort as string));
       return { from, to, best: rows.map(fmt) };
+    },
+  },
+  {
+    name: "get_training_load",
+    title: "Träningsbelastning",
+    description:
+      "Träningsbelastning över tid som i Stravas Fitness & Freshness: TRIMP per dag (pulsbaserad), Fitness (CTL, 42 d), Fatigue (ATL, 7 d), Form (TSB), ACWR och ramp per vecka. Ger nuläge, veckotabell och (för ≤ 42 dagar) dagsrader. Maxpuls/vilopuls kan anges, annars uppskattas de ur datan.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...dateProps,
+        hr_max: { type: "number", description: "Maxpuls i bpm (standard: högsta pulsen i ett pass senaste året)." },
+        hr_rest: { type: "number", description: "Vilopuls i bpm (standard: median senaste 60 dagarna)." },
+      },
+    },
+    async run(args: Args, uid: string) {
+      const from = typeof args.from === "string" && DAY_RE.test(args.from) ? args.from : undefined;
+      const to = typeof args.to === "string" && DAY_RE.test(args.to) ? args.to : undefined;
+      const hm = Number(args.hr_max), hrr = Number(args.hr_rest);
+      return trainingLoad(uid, { from, to, hr_max: Number.isFinite(hm) && hm > 100 ? hm : undefined, hr_rest: Number.isFinite(hrr) && hrr > 25 ? hrr : undefined });
     },
   },
   {
