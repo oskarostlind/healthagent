@@ -174,10 +174,9 @@ function gapFactors(dist: number[], alt: (number | null)[], n: number): number[]
   for (let i = 1; i < n; i++) {
     // fönster runt i som täcker minst 20 m (max ±30 s)
     let a = i, b = i;
-    while (dist[b] - dist[a] < 20 && (i - a < 30 || b - i < 30)) {
-      if (a > 0 && i - a < 30) a--;
-      if (b < n - 1 && b - i < 30) b++;
-      if (a === 0 && b === n - 1) break;
+    for (let step = 0; step < 30 && dist[b] - dist[a] < 20; step++) {
+      if (a > 0) a--;
+      if (b < n - 1) b++;
     }
     const dd = dist[b] - dist[a];
     const ha = sm[a], hb = sm[b];
