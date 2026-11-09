@@ -117,6 +117,16 @@ def main():
     versions = body.get("data", [])
     editable = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY")
     ver = next((v for v in versions if v["attributes"].get("appStoreState", v["attributes"].get("appVersionState")) in editable), None)
+    want = meta.get("version")
+    if want and (not ver or ver["attributes"].get("versionString") != want) and not any(v["attributes"].get("versionString") == want for v in versions):
+        if ver:
+            log(f"redigerbar version {ver['attributes'].get('versionString')} finns redan – skapar inte {want}")
+        else:
+            st, body = api("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions",
+                "attributes": {"platform": "IOS", "versionString": want},
+                "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+            if check(f"skapa version {want}", st, body):
+                ver = body["data"]
     if not ver:
         log(f"ingen redigerbar version: {[(v['attributes'].get('versionString'), v['attributes'].get('appStoreState')) for v in versions]}")
         sys.exit(1)
@@ -129,6 +139,8 @@ def main():
     st, body = api("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")
     vl = next((l for l in body.get("data", []) if l["attributes"]["locale"].startswith(loc)), None)
     vattrs = {k: meta[k] for k in ("description", "keywords", "supportUrl", "marketingUrl", "promotionalText")}
+    if meta.get("whatsNew") and ver["attributes"].get("versionString") != "1.0":
+        vattrs["whatsNew"] = meta["whatsNew"]
     if vl:
         st, body = api("PATCH", f"/v1/appStoreVersionLocalizations/{vl['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": vl["id"], "attributes": vattrs}})
         vl_id = vl["id"]
