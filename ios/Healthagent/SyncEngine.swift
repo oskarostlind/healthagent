@@ -116,6 +116,8 @@ actor SyncEngine {
     private var running = false
     private var lastRun: Date?
     var streamsRunning = false
+    /// Vad som startade pågående uppladdning av serier (diagnostik).
+    var streamTrigger = "app"
 
     nonisolated var hasRequestedAuthorization: Bool {
         UserDefaults.standard.bool(forKey: "hkRequested")
@@ -179,9 +181,30 @@ actor SyncEngine {
         lastRun = Date()
         UserDefaults.standard.set(Date(), forKey: "lastSync")
         if reason == "observer" || reason == "bg-refresh" {
+            streamTrigger = reason
             _ = await uploadPendingStreams(max: 2)
+            streamTrigger = "app"
         }
         return total
+    }
+
+    /// Snabbväg när ett pass eller en rutt sparas i Hälsa: passlistan för idag och igår + serierna för de nya passen.
+    /// Hålls kort (iOS ger ca 30 s i bakgrunden) och påverkar inte den vanliga synkens 5-minutersspärr.
+    func syncWorkoutsNow(reason: String) async {
+        guard HKHealthStore.isHealthDataAvailable(), let token = Session.token,
+              let url = URL(string: Config.serverURL + "/api/ingest") else { return }
+        let cal = Calendar.current
+        let end = Date()
+        let start = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: end))!
+        if let workouts = try? await collectWorkouts(start: start, end: end), !workouts.isEmpty {
+            let device = "iOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
+            let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "?"
+            let payload = Payload(device: device, appBuild: build, reason: reason, metrics: [], workouts: workouts, sleep: [])
+            _ = try? await post(payload, to: url, token: token)
+        }
+        streamTrigger = reason
+        _ = await uploadPendingStreams(max: 2, since: start)
+        streamTrigger = "app"
     }
 
     private func post(_ payload: Payload, to url: URL, token: String) async throws -> SyncResult {

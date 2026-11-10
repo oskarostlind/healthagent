@@ -89,7 +89,7 @@ extension SyncEngine {
     }
 
     /// Laddar upp serier för pass som servern saknar. Returnerar antal uppladdade och hur många som återstår.
-    func uploadPendingStreams(max maxCount: Int) async -> (sent: Int, remaining: Int) {
+    func uploadPendingStreams(max maxCount: Int, since: Date? = nil) async -> (sent: Int, remaining: Int) {
         guard HKHealthStore.isHealthDataAvailable(), let token = Session.token,
               let url = URL(string: Config.serverURL + "/api/workout-streams") else { return (0, 0) }
         if streamsRunning { return (0, -1) } // upptagen (t.ex. bakgrundssynk) – anroparen kan vänta och försöka igen
@@ -107,7 +107,7 @@ extension SyncEngine {
         let done = Set(have.ids)
 
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
-            HKQuery.predicateForSamples(withStart: StreamConfig.backfillStart, end: Date(), options: []),
+            HKQuery.predicateForSamples(withStart: since ?? StreamConfig.backfillStart, end: Date(), options: []),
             NSCompoundPredicate(orPredicateWithSubpredicates: StreamConfig.priority.map { HKQuery.predicateForWorkouts(with: $0) }),
         ])
         let descriptor = HKSampleQueryDescriptor(predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)])
@@ -115,7 +115,7 @@ extension SyncEngine {
 
         let now = Date()
         let pending = workouts
-            .filter { !done.contains($0.uuid.uuidString) && now.timeIntervalSince($0.endDate) > 120 }
+            .filter { !done.contains($0.uuid.uuidString) && now.timeIntervalSince($0.endDate) > 15 }
             .sorted { a, b in
                 let pa = StreamConfig.priority.firstIndex(of: a.workoutActivityType) ?? 99
                 let pb = StreamConfig.priority.firstIndex(of: b.workoutActivityType) ?? 99
@@ -165,7 +165,8 @@ extension SyncEngine {
         let mps = HKUnit.meter().unitDivided(by: .second())
 
         var st = StreamsOut()
-        var diag: [String: String] = ["workoutSource": workoutSource, "build": (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "?"]
+        var diag: [String: String] = ["workoutSource": workoutSource, "build": (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "?",
+                                      "trigger": streamTrigger, "ageS": String(Int(Date().timeIntervalSince(w.endDate)))]
 
         // Puls (alla källor; i praktiken klockan)
         let (hr, hrErr) = await quantitiesE(.heartRate, unit: bpm, w)

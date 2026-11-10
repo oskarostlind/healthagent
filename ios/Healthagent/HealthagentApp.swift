@@ -52,19 +52,19 @@ enum BackgroundSync {
         try? BGTaskScheduler.shared.submit(req)
     }
 
-    /// Observer-queries + bakgrundsleverans: iOS väcker appen när ny data finns (ungefär en gång i timmen).
+    /// Observer-queries + bakgrundsleverans. Träningspass och rutter väcker appen direkt när de sparas i Hälsa
+    /// (så snart telefonen är upplåst); övrig data ungefär en gång i timmen.
     static func startObservers() {
         guard HKHealthStore.isHealthDataAvailable(), SyncEngine.shared.hasRequestedAuthorization else { return }
         let store = SyncEngine.shared.store
-        let types: [HKSampleType] = [
+        let hourly: [HKSampleType] = [
             HKQuantityType(.stepCount),
             HKQuantityType(.activeEnergyBurned),
             HKQuantityType(.restingHeartRate),
             HKQuantityType(.heartRateVariabilitySDNN),
             HKCategoryType(.sleepAnalysis),
-            HKObjectType.workoutType(),
         ]
-        for type in types {
+        for type in hourly {
             let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
                 guard error == nil else { completion(); return }
                 Task {
@@ -74,6 +74,22 @@ enum BackgroundSync {
             }
             store.execute(query)
             store.enableBackgroundDelivery(for: type, frequency: .hourly) { _, _ in }
+        }
+        // Pass: sparas passet först och rutten en stund senare → två väckningar; den andra kompletterar med GPS.
+        let immediate: [(HKSampleType, String)] = [
+            (HKObjectType.workoutType(), "workout-saved"),
+            (HKSeriesType.workoutRoute(), "route-saved"),
+        ]
+        for (type, reason) in immediate {
+            let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
+                guard error == nil else { completion(); return }
+                Task {
+                    await SyncEngine.shared.syncWorkoutsNow(reason: reason)
+                    completion()
+                }
+            }
+            store.execute(query)
+            store.enableBackgroundDelivery(for: type, frequency: .immediate) { _, _ in }
         }
     }
 }
