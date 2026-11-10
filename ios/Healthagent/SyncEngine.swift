@@ -46,6 +46,28 @@ private struct Payload: Encodable {
     let metrics: [MetricRow]
     let workouts: [WorkoutRow]
     let sleep: [SleepRow]
+    var bgLog: [String] = []
+}
+
+/// Logg över bakgrundsväckningar (diagnostik): sparas lokalt och skickas med nästa synk, syns i get_sync_status.
+enum BgLog {
+    private static let key = "bgLog"
+    private static let lock = NSLock()
+    static func add(_ entry: String) {
+        lock.lock(); defer { lock.unlock() }
+        let f = ISO8601DateFormatter()
+        var list = UserDefaults.standard.stringArray(forKey: key) ?? []
+        list.append("\(f.string(from: Date())) \(entry)")
+        if list.count > 100 { list.removeFirst(list.count - 100) }
+        UserDefaults.standard.set(list, forKey: key)
+    }
+    static func pending() -> [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
+    /// Tar bort de poster som skickats (nya som tillkommit under tiden behålls).
+    static func clear(_ sent: [String]) {
+        lock.lock(); defer { lock.unlock() }
+        let list = UserDefaults.standard.stringArray(forKey: key) ?? []
+        UserDefaults.standard.set(Array(list.dropFirst(min(sent.count, list.count))), forKey: key)
+    }
 }
 
 enum SyncError: LocalizedError {
@@ -169,9 +191,12 @@ actor SyncEngine {
             let chunk = Array(metrics[offset..<min(offset + chunkSize, metrics.count)])
             // Pass och sömn skickas med sista anropet, så att sync_log:s senaste rad visar hela synken.
             let last = offset + chunkSize >= metrics.count
-            let payload = Payload(device: device, appBuild: build, reason: reason, metrics: chunk,
+            var payload = Payload(device: device, appBuild: build, reason: reason, metrics: chunk,
                                   workouts: last ? workouts : [], sleep: last ? sleep : [])
+            let logs = last ? BgLog.pending() : []
+            payload.bgLog = logs
             let r = try await post(payload, to: url, token: token)
+            if !logs.isEmpty { BgLog.clear(logs) }
             total.metrics += r.metrics
             total.workouts += r.workouts
             total.nights += r.nights
@@ -199,11 +224,22 @@ actor SyncEngine {
         if let workouts = try? await collectWorkouts(start: start, end: end), !workouts.isEmpty {
             let device = "iOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
             let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "?"
-            let payload = Payload(device: device, appBuild: build, reason: reason, metrics: [], workouts: workouts, sleep: [])
-            _ = try? await post(payload, to: url, token: token)
+            var payload = Payload(device: device, appBuild: build, reason: reason, metrics: [], workouts: workouts, sleep: [])
+            let logs = BgLog.pending()
+            payload.bgLog = logs
+            do {
+                _ = try await post(payload, to: url, token: token)
+                if !logs.isEmpty { BgLog.clear(logs) }
+                BgLog.add("\(reason): skickade \(workouts.count) pass")
+            } catch {
+                BgLog.add("\(reason): fel vid skick: \(error.localizedDescription)")
+            }
+        } else {
+            BgLog.add("\(reason): inga pass hittades (Hälsa låst?)")
         }
         streamTrigger = reason
-        _ = await uploadPendingStreams(max: 2, since: start)
+        let r = await uploadPendingStreams(max: 2, since: start)
+        BgLog.add("\(reason): serier \(r.sent) uppladdade, \(r.remaining) kvar")
         streamTrigger = "app"
     }
 

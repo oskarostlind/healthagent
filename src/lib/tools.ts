@@ -90,9 +90,13 @@ export const TOOLS: Tool[] = [
       const [span] = await q.query(`SELECT min(day) AS first_day, max(day) AS last_day, count(DISTINCT day) AS days FROM daily_metrics WHERE user_id = $1`, [uid]);
       const [w] = await q.query(`SELECT count(*)::int AS workouts, max(start_at) AS latest_workout FROM workouts WHERE user_id = $1`, [uid]);
       const [s] = await q.query(`SELECT count(*)::int AS nights, max(night) AS latest_night FROM sleep_nights WHERE user_id = $1`, [uid]);
+      const recent = await q.query(`SELECT at, reason, app_build, workouts FROM sync_log WHERE user_id = $1 ORDER BY at DESC LIMIT 8`, [uid]);
+      const bg = await q.query(`SELECT entry FROM bg_events WHERE user_id = $1 ORDER BY id DESC LIMIT 20`, [uid]);
       return {
         now: new Date().toISOString(),
         last_sync: last ? clean([last])[0] : null,
+        recent_syncs: clean(recent),
+        background_events: bg.map((r) => r.entry),
         daily_metrics: span?.first_day ? { first_day: dayStr(span.first_day), last_day: dayStr(span.last_day), days: Number(span.days) } : null,
         workouts: clean([w])[0],
         sleep: s?.latest_night ? { nights: s.nights, latest_night: dayStr(s.latest_night) } : { nights: 0 },

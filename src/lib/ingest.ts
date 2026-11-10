@@ -9,6 +9,7 @@ export const Payload = z.object({
   device: z.string().max(200).nullish(),
   appBuild: z.string().max(50).nullish(),
   reason: z.string().max(50).nullish(),
+  bgLog: z.array(z.string().max(400)).max(200).nullish(),
   metrics: z
     .array(z.object({ day, metric: z.string().min(1).max(80), value: num, unit: z.string().max(40) }))
     .max(50000)
@@ -136,6 +137,9 @@ export async function ingest(userId: string, p: Payload) {
     );
   }
 
+  if (p.bgLog?.length) {
+    await q.query(`INSERT INTO bg_events (user_id, entry) SELECT $1::uuid, unnest($2::text[])`, [userId, p.bgLog]);
+  }
   await q.query(
     `INSERT INTO sync_log (user_id, device, app_build, reason, metrics, workouts, nights) VALUES ($7, $1, $2, $3, $4, $5, $6)`,
     [p.device ?? null, p.appBuild ?? null, p.reason ?? null, metrics.length, w.length, s.length, userId]

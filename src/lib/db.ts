@@ -173,6 +173,13 @@ const SCHEMA = [
      created_at timestamptz NOT NULL DEFAULT now()
    )`,
   `CREATE INDEX IF NOT EXISTS segments_user ON segments (user_id)`,
+  `CREATE TABLE IF NOT EXISTS bg_events (
+     id bigserial PRIMARY KEY,
+     user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     at timestamptz NOT NULL DEFAULT now(),
+     entry text NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS bg_events_user ON bg_events (user_id, id DESC)`,
   `CREATE TABLE IF NOT EXISTS workout_best_efforts (
      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      workout_id text NOT NULL,

@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // Måste registreras direkt vid uppstart för att bakgrundsleverans ska väcka appen.
         BackgroundSync.registerTasks()
+        BgLog.add("start: \(application.applicationState == .background ? "i bakgrunden (väckt av iOS)" : "i förgrunden")")
         BackgroundSync.startObservers()
         return true
     }
@@ -82,14 +83,29 @@ enum BackgroundSync {
         ]
         for (type, reason) in immediate {
             let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
-                guard error == nil else { completion(); return }
+                if let error {
+                    BgLog.add("\(reason): observer-fel \(error.localizedDescription)")
+                    completion()
+                    return
+                }
+                BgLog.add("\(reason): väckt")
+                let started = Date()
                 Task {
-                    await SyncEngine.shared.syncWorkoutsNow(reason: reason)
+                    // Max ~25 s: iOS stryper bakgrundsleveransen om appen inte svarar i tid.
+                    await withTaskGroup(of: Void.self) { group in
+                        group.addTask { await SyncEngine.shared.syncWorkoutsNow(reason: reason) }
+                        group.addTask { _ = try? await Task.sleep(nanoseconds: 25_000_000_000) }
+                        await group.next()
+                        group.cancelAll()
+                    }
+                    BgLog.add("\(reason): klar på \(Int(Date().timeIntervalSince(started))) s")
                     completion()
                 }
             }
             store.execute(query)
-            store.enableBackgroundDelivery(for: type, frequency: .immediate) { _, _ in }
+            store.enableBackgroundDelivery(for: type, frequency: .immediate) { ok, error in
+                if !ok { BgLog.add("\(reason): bakgrundsleverans kunde inte aktiveras: \(error?.localizedDescription ?? "?")") }
+            }
         }
     }
 }
