@@ -61,12 +61,20 @@ enum BgLog {
         if list.count > 100 { list.removeFirst(list.count - 100) }
         UserDefaults.standard.set(list, forKey: key)
     }
-    static func pending() -> [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
-    /// Tar bort de poster som skickats (nya som tillkommit under tiden behålls).
-    static func clear(_ sent: [String]) {
+    /// Tar ut alla poster (så att två samtidiga synkar inte skickar samma rader).
+    static func take() -> [String] {
         lock.lock(); defer { lock.unlock() }
         let list = UserDefaults.standard.stringArray(forKey: key) ?? []
-        UserDefaults.standard.set(Array(list.dropFirst(min(sent.count, list.count))), forKey: key)
+        UserDefaults.standard.removeObject(forKey: key)
+        return list
+    }
+    /// Lägger tillbaka poster som inte kunde skickas (före nya som tillkommit under tiden).
+    static func restore(_ entries: [String]) {
+        guard !entries.isEmpty else { return }
+        lock.lock(); defer { lock.unlock() }
+        var list = entries + (UserDefaults.standard.stringArray(forKey: key) ?? [])
+        if list.count > 100 { list.removeFirst(list.count - 100) }
+        UserDefaults.standard.set(list, forKey: key)
     }
 }
 
@@ -138,8 +146,6 @@ actor SyncEngine {
     private var running = false
     private var lastRun: Date?
     var streamsRunning = false
-    /// Vad som startade pågående uppladdning av serier (diagnostik).
-    var streamTrigger = "app"
 
     nonisolated var hasRequestedAuthorization: Bool {
         UserDefaults.standard.bool(forKey: "hkRequested")
@@ -193,10 +199,10 @@ actor SyncEngine {
             let last = offset + chunkSize >= metrics.count
             var payload = Payload(device: device, appBuild: build, reason: reason, metrics: chunk,
                                   workouts: last ? workouts : [], sleep: last ? sleep : [])
-            let logs = last ? BgLog.pending() : []
+            let logs = last ? BgLog.take() : []
             payload.bgLog = logs
-            let r = try await post(payload, to: url, token: token)
-            if !logs.isEmpty { BgLog.clear(logs) }
+            let r: SyncResult
+            do { r = try await post(payload, to: url, token: token) } catch { BgLog.restore(logs); throw error }
             total.metrics += r.metrics
             total.workouts += r.workouts
             total.nights += r.nights
@@ -206,9 +212,7 @@ actor SyncEngine {
         lastRun = Date()
         UserDefaults.standard.set(Date(), forKey: "lastSync")
         if reason == "observer" || reason == "bg-refresh" {
-            streamTrigger = reason
-            _ = await uploadPendingStreams(max: 2)
-            streamTrigger = "app"
+            _ = await uploadPendingStreams(max: 2, trigger: reason)
         }
         return total
     }
@@ -225,22 +229,20 @@ actor SyncEngine {
             let device = "iOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
             let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "?"
             var payload = Payload(device: device, appBuild: build, reason: reason, metrics: [], workouts: workouts, sleep: [])
-            let logs = BgLog.pending()
+            let logs = BgLog.take()
             payload.bgLog = logs
             do {
                 _ = try await post(payload, to: url, token: token)
-                if !logs.isEmpty { BgLog.clear(logs) }
                 BgLog.add("\(reason): skickade \(workouts.count) pass")
             } catch {
+                BgLog.restore(logs)
                 BgLog.add("\(reason): fel vid skick: \(error.localizedDescription)")
             }
         } else {
             BgLog.add("\(reason): inga pass hittades (Hälsa låst?)")
         }
-        streamTrigger = reason
-        let r = await uploadPendingStreams(max: 2, since: start)
-        BgLog.add("\(reason): serier \(r.sent) uppladdade, \(r.remaining) kvar")
-        streamTrigger = "app"
+        let r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
+        BgLog.add(r.remaining < 0 ? "\(reason): serier – annan uppladdning pågår" : "\(reason): serier \(r.sent) uppladdade, \(r.remaining) kvar")
     }
 
     private func post(_ payload: Payload, to url: URL, token: String) async throws -> SyncResult {

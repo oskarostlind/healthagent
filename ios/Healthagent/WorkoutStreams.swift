@@ -89,7 +89,7 @@ extension SyncEngine {
     }
 
     /// Laddar upp serier för pass som servern saknar. Returnerar antal uppladdade och hur många som återstår.
-    func uploadPendingStreams(max maxCount: Int, since: Date? = nil) async -> (sent: Int, remaining: Int) {
+    func uploadPendingStreams(max maxCount: Int, since: Date? = nil, trigger: String = "app") async -> (sent: Int, remaining: Int) {
         guard HKHealthStore.isHealthDataAvailable(), let token = Session.token,
               let url = URL(string: Config.serverURL + "/api/workout-streams") else { return (0, 0) }
         if streamsRunning { return (0, -1) } // upptagen (t.ex. bakgrundssynk) – anroparen kan vänta och försöka igen
@@ -126,7 +126,7 @@ extension SyncEngine {
         var skipped = 0
         for w in pending {
             if sent >= maxCount || Task.isCancelled { break }
-            guard let body = await buildUpload(w) else { skipped += 1; continue }
+            guard let body = await buildUpload(w, trigger: trigger) else { skipped += 1; continue }
             do {
                 let json = try JSONEncoder().encode(body)
                 var post = URLRequest(url: url, timeoutInterval: 90)
@@ -154,7 +154,7 @@ extension SyncEngine {
 
     // MARK: - Bygg payload för ett pass
 
-    private func buildUpload(_ w: HKWorkout) async -> UploadOut? {
+    private func buildUpload(_ w: HKWorkout, trigger: String) async -> UploadOut? {
         let t0 = w.startDate
         func off(_ d: Date) -> Double { (d.timeIntervalSince(t0) * 10).rounded() / 10 }
         let workoutSource = w.sourceRevision.source.bundleIdentifier
@@ -166,7 +166,7 @@ extension SyncEngine {
 
         var st = StreamsOut()
         var diag: [String: String] = ["workoutSource": workoutSource, "build": (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "?",
-                                      "trigger": streamTrigger, "ageS": String(Int(Date().timeIntervalSince(w.endDate)))]
+                                      "trigger": trigger, "ageS": String(Int(Date().timeIntervalSince(w.endDate)))]
 
         // Puls (alla källor; i praktiken klockan)
         let (hr, hrErr) = await quantitiesE(.heartRate, unit: bpm, w)
@@ -234,9 +234,13 @@ extension SyncEngine {
         }
 
         // GPS-rutt
-        let locations = await routeLocations(w)
+        let (locations, routeErr) = await routeLocations(w)
         diag["locations"] = String(locations.count)
-        if let e = UserDefaults.standard.string(forKey: "lastRouteError") { diag["routeError"] = e }
+        if let routeErr { diag["routeError"] = routeErr }
+        if routeErr != nil, indoor != true, Date().timeIntervalSince(w.endDate) < 3 * 86400 {
+            // Rutten gick inte att läsa (t.ex. telefonen låst) – vänta hellre än att spara passet utan karta.
+            return nil
+        }
         if locations.isEmpty, indoor != true, Date().timeIntervalSince(w.endDate) < 6 * 3600, kind != .walking {
             // Rutten sparas ibland en stund efter passet – försök igen vid nästa synk.
             return nil
@@ -321,11 +325,13 @@ extension SyncEngine {
         }
     }
 
-    private func routeLocations(_ w: HKWorkout) async -> [CLLocation] {
+    /// GPS-punkter för passet + ev. felmeddelande från HealthKit (gäller just det här anropet).
+    private func routeLocations(_ w: HKWorkout) async -> ([CLLocation], String?) {
+        let err = Box<String?>(nil)
         let routes: [HKWorkoutRoute] = await withCheckedContinuation { cont in
             let q = HKSampleQuery(sampleType: HKSeriesType.workoutRoute(), predicate: HKQuery.predicateForObjects(from: w),
                                   limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, error in
-                if let error { UserDefaults.standard.set(error.localizedDescription, forKey: "lastRouteError") }
+                if let error { err.value = error.localizedDescription }
                 cont.resume(returning: (samples as? [HKWorkoutRoute]) ?? [])
             }
             store.execute(q)
@@ -338,6 +344,7 @@ extension SyncEngine {
                 let q = HKWorkoutRouteQuery(route: route) { _, locations, done, error in
                     box.lock.lock()
                     if let locations { box.value.append(contentsOf: locations) }
+                    if let error { err.value = error.localizedDescription }
                     let finish = (done || error != nil) && !resumed.value
                     if finish { resumed.value = true }
                     let result = box.value
@@ -348,7 +355,7 @@ extension SyncEngine {
             }
             all.append(contentsOf: locs)
         }
-        return all.sorted { $0.timestamp < $1.timestamp }
+        return (all.sorted { $0.timestamp < $1.timestamp }, err.value)
     }
 }
 
