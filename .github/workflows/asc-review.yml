@@ -1,0 +1,39 @@
+# App Store-granskning via API: status / byt build / släpp. Körs manuellt (workflow_dispatch), på Linux.
+name: App Store review
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "status | swap | release"
+        required: true
+        default: status
+      version:
+        description: "App Store-version, t.ex. 1.1"
+        required: true
+        default: "1.1"
+      build:
+        description: "Build-nummer (bara för swap)"
+        required: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kör
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          CMD: ${{ inputs.command }}
+          VS: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/key.p8"
+          cd ci
+          ASC_KEY_PATH="$RUNNER_TEMP/keys/key.p8" python3 asc_swap_build.py "$CMD" "$VS" $BUILD
+          rm -rf "$RUNNER_TEMP/keys"
