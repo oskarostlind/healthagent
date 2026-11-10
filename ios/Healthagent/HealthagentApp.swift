@@ -47,6 +47,19 @@ enum BackgroundSync {
         }
     }
 
+    @MainActor static func beginBackgroundTime(_ name: String) -> UIBackgroundTaskIdentifier {
+        var id = UIBackgroundTaskIdentifier.invalid
+        id = UIApplication.shared.beginBackgroundTask(withName: name) {
+            BgLog.add("\(name): bakgrundstiden tog slut")
+            UIApplication.shared.endBackgroundTask(id)
+        }
+        return id
+    }
+
+    @MainActor static func endBackgroundTime(_ id: UIBackgroundTaskIdentifier) {
+        if id != .invalid { UIApplication.shared.endBackgroundTask(id) }
+    }
+
     static func scheduleRefresh() {
         let req = BGAppRefreshTaskRequest(identifier: refreshID)
         req.earliestBeginDate = Date(timeIntervalSinceNow: 60 * 60)
@@ -69,8 +82,10 @@ enum BackgroundSync {
             let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
                 guard error == nil else { completion(); return }
                 Task {
+                    let bg = await BackgroundSync.beginBackgroundTime("observer")
                     _ = try? await SyncEngine.shared.sync(days: 3, reason: "observer")
                     completion()
+                    await BackgroundSync.endBackgroundTime(bg)
                 }
             }
             store.execute(query)
@@ -91,6 +106,9 @@ enum BackgroundSync {
                 BgLog.add("\(reason): väckt")
                 let started = Date()
                 Task {
+                    // Be iOS om bakgrundstid så att appen inte fryses mitt i uppladdningen.
+                    let bg = await BackgroundSync.beginBackgroundTime(reason)
+                    defer { Task { await BackgroundSync.endBackgroundTime(bg) } }
                     // Max ~25 s: iOS stryper bakgrundsleveransen om appen inte svarar i tid.
                     await withTaskGroup(of: Void.self) { group in
                         group.addTask { await SyncEngine.shared.syncWorkoutsNow(reason: reason) }

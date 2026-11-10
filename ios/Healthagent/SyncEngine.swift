@@ -241,8 +241,16 @@ actor SyncEngine {
         } else {
             BgLog.add("\(reason): inga pass hittades (Hälsa låst?)")
         }
-        let r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
-        BgLog.add(r.remaining < 0 ? "\(reason): serier – annan uppladdning pågår" : "\(reason): serier \(r.sent) uppladdade, \(r.remaining) kvar")
+        var r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
+        if r.remaining < 0 {
+            // En annan väckning laddar redan upp – vänta på den (max ~15 s) och kontrollera sedan att inget återstår.
+            BgLog.add("\(reason): serier – väntar på pågående uppladdning")
+            for _ in 0..<30 where streamsRunning && !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+            r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
+        }
+        BgLog.add(r.remaining < 0 ? "\(reason): serier – annan uppladdning pågår fortfarande" : "\(reason): serier \(r.sent) uppladdade, \(r.remaining) kvar")
     }
 
     private func post(_ payload: Payload, to url: URL, token: String) async throws -> SyncResult {
