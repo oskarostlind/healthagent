@@ -1,0 +1,14 @@
+[asc] app 6828576345 (Healthagent), primärt språk sv
+[asc] OK   innehållsrättigheter
+[asc] FEL  kategori: 409 [{"id": "10343394-c786-4fcc-ae66-68d9fb84f64c", "status": "409", "code": "ENTITY_ERROR.RELATIONSHIP.INVALID_STATE", "title": "A relationship value is not acceptable for the current resource state.", "source": {"pointer": "/data/relationships/primaryCategory"}}]
+[asc] FEL  namn/underrubrik/integritetspolicy: 409 [{"id": "43ac8449-53e7-4e1a-be37-cdcedfc38d67", "status": "409", "code": "ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_STATE", "title": "There is a problem with the request entity", "detail": "The field 'name' can not be modified in the current state.", "source": {"pointer": "/data/attributes/name"}}, {"id": "0033f2b6-dd97-4d5d-815a-684f3e3fb748", "status": "409", "code": "ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_STATE", "title": "There is a problem with the request entity", "detail": "The field 'subtitle' can not be modified in the current state.", "source": {"pointer": "/data/attributes/subtitle"}}, {"id": "7947106e-307d-4040-b5d4-cf17f9b072fc", "status": "409", "code": "ENTITY_ERROR.ATTRIBUTE.INV
+[asc] OK   skapa version 1.2
+[asc] version 1.2 (PREPARE_FOR_SUBMISSION)
+[asc] OK   copyright/release
+[asc] OK   beskrivning/nyckelord/URL:er
+[asc] OK   granskningskontakt/anteckningar
+[asc] OK   build 23 kopplad
+[asc] OK   pris redan satt
+[asc] OK   skärmdumpar oförändrade – hoppar över uppladdning
+[asc] OK   CHN redan borttagen
+[asc] klart – problem: kategori, namn/underrubrik/integritetspolicy
