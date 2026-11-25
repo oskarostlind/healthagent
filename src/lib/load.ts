@@ -39,7 +39,7 @@ export async function hrParams(uid: string, overrideMax?: number, overrideRest?:
   let maxSource = "angiven";
   if (!max) {
     const [r] = await q.query(
-      `SELECT max(max_hr) AS m FROM workouts WHERE user_id = $1 AND start_at > now() - interval '365 days' AND max_hr < 230`,
+      `SELECT max(max_hr) AS m FROM workouts WHERE user_id = $1 AND duplicate_of IS NULL AND start_at > now() - interval '365 days' AND max_hr < 230`,
       [uid]
     );
     max = r?.m ? Math.round(Number(r.m)) : 190;
@@ -71,7 +71,7 @@ export async function trainingLoad(uid: string, args: { from?: string; to?: stri
     `SELECT w.id, w.activity, (w.start_at AT TIME ZONE '${TZ}')::date AS day, w.duration_s, w.avg_hr, w.distance_m,
             s.analysis -> 'hr_hist' AS hist, s.analysis_version
        FROM workouts w LEFT JOIN workout_streams s ON s.user_id = w.user_id AND s.workout_id = w.id
-      WHERE w.user_id = $1 AND (w.start_at AT TIME ZONE '${TZ}')::date BETWEEN $2 AND $3
+      WHERE w.user_id = $1 AND w.duplicate_of IS NULL AND (w.start_at AT TIME ZONE '${TZ}')::date BETWEEN $2 AND $3
       ORDER BY w.start_at`,
     [uid, warm, to]
   );

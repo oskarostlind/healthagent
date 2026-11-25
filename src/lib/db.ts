@@ -106,6 +106,7 @@ const SCHEMA = [
      PRIMARY KEY (user_id, id)
    )`,
   `CREATE INDEX IF NOT EXISTS workouts_user_start ON workouts (user_id, start_at)`,
+  `ALTER TABLE workouts ADD COLUMN IF NOT EXISTS duplicate_of text`,
   `CREATE TABLE IF NOT EXISTS sleep_nights (
      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      night date NOT NULL,

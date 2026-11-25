@@ -146,6 +146,7 @@ export async function segmentEfforts(userId: string, segmentId: string, from?: s
   const rows = await q.query(
     `SELECT workout_id, activity, start_at FROM workout_streams
       WHERE user_id = $1 AND min_lat IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM workouts d WHERE d.user_id = workout_streams.user_id AND d.id = workout_streams.workout_id AND d.duplicate_of IS NOT NULL)
         AND min_lat <= $2 AND max_lat >= $3 AND min_lon <= $4 AND max_lon >= $5
         AND ($6::date IS NULL OR (start_at AT TIME ZONE 'Europe/Stockholm')::date >= $6)
         AND ($7::date IS NULL OR (start_at AT TIME ZONE 'Europe/Stockholm')::date <= $7)
@@ -207,6 +208,7 @@ export async function similarWorkouts(userId: string, workoutId: string, limit =
   const rows = await q.query(
     `SELECT workout_id, activity FROM workout_streams
       WHERE user_id = $1 AND workout_id <> $2 AND start_lat IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM workouts d WHERE d.user_id = workout_streams.user_id AND d.id = workout_streams.workout_id AND d.duplicate_of IS NOT NULL)
         AND abs(start_lat - $3) < $7 AND abs(start_lon - $4) < $7 * 2.3
         AND abs(end_lat - $5) < $7 AND abs(end_lon - $6) < $7 * 2.3
       ORDER BY start_at DESC LIMIT 300`,

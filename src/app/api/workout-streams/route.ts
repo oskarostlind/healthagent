@@ -12,7 +12,13 @@ export async function GET(req: Request) {
   await ensureSchema();
   // Pass från äldre app-versioner (t.ex. utan mätpunkter) räknas som saknade när appen anger min_client.
   const min = Number(new URL(req.url).searchParams.get("min_client") ?? "0") || 0;
-  const rows = await sql().query(`SELECT workout_id FROM workout_streams WHERE user_id = $1 AND client_version >= $2`, [userId, min]);
+  // Utomhuspass som laddades upp utan rutt för att telefonen var låst räknas som saknade i 3 dygn, så att appen kompletterar.
+  const rows = await sql().query(
+    `SELECT workout_id FROM workout_streams WHERE user_id = $1 AND client_version >= $2
+        AND NOT (indoor IS NOT TRUE AND diag ? 'routeError' AND end_at > now() - interval '3 days'
+                 AND coalesce((analysis -> 'summary' -> 'samples' ->> 'route')::int, 0) = 0)`,
+    [userId, min]
+  );
   return Response.json({ ids: rows.map((r) => r.workout_id) });
 }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ensureSchema, sql } from "./db";
+import { dedupeWorkouts } from "./dedupe";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const num = z.number().finite();
@@ -108,6 +109,14 @@ export async function ingest(userId: string, p: Payload) {
         userId,
       ]
     );
+  }
+
+  if (w.length) {
+    try {
+      await dedupeWorkouts(userId);
+    } catch (e) {
+      console.error("dedupe failed", e instanceof Error ? e.message : e);
+    }
   }
 
   const sMap = new Map(p.sleep.map((s) => [s.night, s]));

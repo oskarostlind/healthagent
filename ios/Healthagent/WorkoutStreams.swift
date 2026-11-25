@@ -48,6 +48,17 @@ private struct HaveIDs: Decodable { let ids: [String] }
 /// En kvantitet ur en (ev. serie-)sampel, med källa.
 private struct Q { let start: Date; let end: Date; let value: Double; let source: String }
 
+/// Pass som laddats upp utan rutt för att telefonen var låst (väntar på komplettering).
+enum NoRouteYet {
+    private static let key = "noRouteYet"
+    static func contains(_ id: UUID) -> Bool { (UserDefaults.standard.stringArray(forKey: key) ?? []).contains(id.uuidString) }
+    static func insert(_ id: UUID) {
+        var list = UserDefaults.standard.stringArray(forKey: key) ?? []
+        list.append(id.uuidString)
+        UserDefaults.standard.set(Array(list.suffix(50)), forKey: key)
+    }
+}
+
 private final class Box<T>: @unchecked Sendable {
     var value: T
     let lock = NSLock()
@@ -238,8 +249,11 @@ extension SyncEngine {
         diag["locations"] = String(locations.count)
         if let routeErr { diag["routeError"] = routeErr }
         if routeErr != nil, indoor != true, Date().timeIntervalSince(w.endDate) < 3 * 86400 {
-            // Rutten gick inte att läsa (t.ex. telefonen låst) – vänta hellre än att spara passet utan karta.
-            return nil
+            // Rutten gick inte att läsa (telefonen låst). Första gången laddas passet upp utan karta så att
+            // km-tider och puls kommer direkt; servern listar det sedan som ofullständigt och appen laddar upp
+            // det igen med rutt när telefonen är upplåst. Under tiden hoppas det över (ingen dubbel uppladdning).
+            if NoRouteYet.contains(w.uuid) { return nil }
+            NoRouteYet.insert(w.uuid)
         }
         if locations.isEmpty, indoor != true, Date().timeIntervalSince(w.endDate) < 6 * 3600, kind != .walking {
             // Rutten sparas ibland en stund efter passet – försök igen vid nästa synk.

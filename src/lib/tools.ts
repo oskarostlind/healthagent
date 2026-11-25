@@ -125,7 +125,7 @@ export const TOOLS: Tool[] = [
       );
       const workouts = await q.query(
         `SELECT (start_at AT TIME ZONE '${TZ}')::date AS day, activity, round((duration_s/60)::numeric) AS min, round((distance_m/1000.0)::numeric, 2) AS km
-           FROM workouts WHERE user_id = $3 AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2 ORDER BY start_at`,
+           FROM workouts WHERE user_id = $3 AND duplicate_of IS NULL AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2 ORDER BY start_at`,
         [from, to, uid]
       );
       const days = new Map<string, Record<string, unknown>>();
@@ -246,12 +246,19 @@ export const TOOLS: Tool[] = [
                 indoor, source,
                 EXISTS (SELECT 1 FROM workout_streams s WHERE s.user_id = w.user_id AND s.workout_id = w.id) AS has_streams
            FROM workouts w
-          WHERE user_id = $5 AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
+          WHERE user_id = $5 AND duplicate_of IS NULL AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
             AND ($3::text IS NULL OR lower(activity) LIKE $3)
           ORDER BY start_at DESC LIMIT $4`,
         [from, to, activity, limit, uid]
       );
-      return { from, to, count: rows.length, workouts: clean(rows) };
+      const [d] = await sql().query(
+        `SELECT count(*)::int AS n FROM workouts WHERE user_id = $3 AND duplicate_of IS NOT NULL AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2`,
+        [from, to, uid]
+      );
+      return {
+        from, to, count: rows.length, workouts: clean(rows),
+        hidden_duplicates: d?.n ? `${d.n} pass dolda som dubbletter (samma pass från en annan app, t.ex. Strava)` : undefined,
+      };
     },
   },
   {
@@ -299,7 +306,7 @@ export const TOOLS: Tool[] = [
                 CASE WHEN sum(distance_m) > 0 AND activity IN ('running','walking','hiking') THEN
                   to_char(make_interval(secs => sum(duration_s) / (sum(distance_m)/1000.0)), 'MI:SS') END AS avg_pace_per_km
            FROM workouts
-          WHERE user_id = $4 AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
+          WHERE user_id = $4 AND duplicate_of IS NULL AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
             AND ($3::text IS NULL OR lower(activity) LIKE $3)
           GROUP BY 1, 2 ORDER BY 1, 2`,
         [from, to, activity, uid]
@@ -417,15 +424,19 @@ export const TOOLS: Tool[] = [
         const d = effortKey(args.distance);
         if (!d) throw new Error("Okänd distans. Använd 400m, 1k, mile, 5k, 10k, halvmara, 30k eller maraton.");
         const rows = await q.query(
-          `SELECT * FROM workout_best_efforts WHERE user_id = $1 AND effort = $2
-             AND (workout_start AT TIME ZONE '${TZ}')::date BETWEEN $3 AND $4 ORDER BY time_s LIMIT $5`,
+          `SELECT * FROM workout_best_efforts e WHERE user_id = $1 AND effort = $2
+             AND (workout_start AT TIME ZONE '${TZ}')::date BETWEEN $3 AND $4
+             AND NOT EXISTS (SELECT 1 FROM workouts d JOIN workout_best_efforts o ON o.user_id = d.user_id AND o.workout_id = d.duplicate_of AND o.effort = e.effort
+                              WHERE d.user_id = e.user_id AND d.id = e.workout_id) ORDER BY time_s LIMIT $5`,
           [uid, d.key, from, to, limit]
         );
         return { distance: d.key, from, to, efforts: rows.map(fmt) };
       }
       const rows = await q.query(
-        `SELECT DISTINCT ON (effort) * FROM workout_best_efforts WHERE user_id = $1
-            AND (workout_start AT TIME ZONE '${TZ}')::date BETWEEN $2 AND $3 ORDER BY effort, time_s`,
+        `SELECT DISTINCT ON (effort) * FROM workout_best_efforts e WHERE user_id = $1
+            AND (workout_start AT TIME ZONE '${TZ}')::date BETWEEN $2 AND $3
+             AND NOT EXISTS (SELECT 1 FROM workouts d JOIN workout_best_efforts o ON o.user_id = d.user_id AND o.workout_id = d.duplicate_of AND o.effort = e.effort
+                              WHERE d.user_id = e.user_id AND d.id = e.workout_id) ORDER BY effort, time_s`,
         [uid, from, to]
       );
       const order = ["400m", "1k", "1mile", "5k", "10k", "half_marathon", "30k", "marathon"];
