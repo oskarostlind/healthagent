@@ -74,6 +74,8 @@ enum StreamConfig {
     /// Löpning först, sedan promenad/vandring, cykel, skidor.
     /// Höjs när uppladdningen ändras, så att servern ber om nya serier för pass från äldre versioner.
     static let clientVersion = 4
+    /// Så gammalt måste ett pass vara innan serierna läses (klockan för över mätpunkter en stund efter att passet sparats).
+    static let minAgeS: Double = 15
     static let priority: [HKWorkoutActivityType] = [.running, .walking, .hiking, .cycling, .crossCountrySkiing, .downhillSkiing, .snowboarding]
 }
 
@@ -100,10 +102,12 @@ extension SyncEngine {
     }
 
     /// Laddar upp serier för pass som servern saknar. Returnerar antal uppladdade och hur många som återstår.
-    func uploadPendingStreams(max maxCount: Int, since: Date? = nil, trigger: String = "app") async -> (sent: Int, remaining: Int) {
+    /// `waitS` > 0 betyder att ett pass är för färskt (klockan för fortfarande över mätpunkter) – försök igen om så många sekunder.
+    /// Misslyckas en förfrågan räknas det som att något återstår, så att anroparen aldrig tror att allt är klart.
+    func uploadPendingStreams(max maxCount: Int, since: Date? = nil, trigger: String = "app") async -> (sent: Int, remaining: Int, waitS: Double) {
         guard HKHealthStore.isHealthDataAvailable(), let token = Session.token,
-              let url = URL(string: Config.serverURL + "/api/workout-streams") else { return (0, 0) }
-        if streamsRunning { return (0, -1) } // upptagen (t.ex. bakgrundssynk) – anroparen kan vänta och försöka igen
+              let url = URL(string: Config.serverURL + "/api/workout-streams") else { return (0, 0, 0) }
+        if streamsRunning { return (0, -1, 0) } // upptagen (t.ex. bakgrundssynk) – anroparen kan vänta och försöka igen
         streamsRunning = true
         defer { streamsRunning = false }
 
@@ -114,7 +118,10 @@ extension SyncEngine {
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               (resp as? HTTPURLResponse)?.statusCode == 200,
-              let have = try? JSONDecoder().decode(HaveIDs.self, from: data) else { return (0, 0) }
+              let have = try? JSONDecoder().decode(HaveIDs.self, from: data) else {
+            BgLog.add("\(trigger): serier – kunde inte hämta listan från servern")
+            return (0, 1, 0)
+        }
         let done = Set(have.ids)
 
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -122,11 +129,19 @@ extension SyncEngine {
             NSCompoundPredicate(orPredicateWithSubpredicates: StreamConfig.priority.map { HKQuery.predicateForWorkouts(with: $0) }),
         ])
         let descriptor = HKSampleQueryDescriptor(predicates: [.workout(predicate)], sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)])
-        guard let workouts = try? await descriptor.result(for: store) else { return (0, 0) }
+        guard let workouts = try? await descriptor.result(for: store) else {
+            BgLog.add("\(trigger): serier – kunde inte läsa pass ur Hälsa")
+            return (0, 1, 0)
+        }
 
         let now = Date()
-        let pending = workouts
-            .filter { !done.contains($0.uuid.uuidString) && now.timeIntervalSince($0.endDate) > 15 }
+        let missing = workouts.filter { !done.contains($0.uuid.uuidString) }
+        // Pass yngre än 15 s väntar vi med (klockan för över mätpunkterna), men de räknas som kvar.
+        let fresh = missing.filter { now.timeIntervalSince($0.endDate) <= StreamConfig.minAgeS }
+        let youngestAge: Double? = fresh.map { now.timeIntervalSince($0.endDate) }.min()
+        let waitS: Double = youngestAge.map { StreamConfig.minAgeS - Swift.max($0, 0) + 1 } ?? 0
+        let pending = missing
+            .filter { now.timeIntervalSince($0.endDate) > StreamConfig.minAgeS }
             .sorted { a, b in
                 let pa = StreamConfig.priority.firstIndex(of: a.workoutActivityType) ?? 99
                 let pb = StreamConfig.priority.firstIndex(of: b.workoutActivityType) ?? 99
@@ -154,13 +169,14 @@ extension SyncEngine {
                 let (_, r) = try await URLSession.shared.data(for: post)
                 let code = (r as? HTTPURLResponse)?.statusCode ?? 0
                 if code == 401 { break }
-                if code == 200 { sent += 1 }
+                if code == 200 { sent += 1 } else { BgLog.add("\(trigger): serier – servern svarade \(code)") }
             } catch {
+                BgLog.add("\(trigger): serier – uppladdning avbröts: \(error.localizedDescription)")
                 break // nätverksfel: försök igen vid nästa synk
             }
         }
         if sent > 0 { UserDefaults.standard.set(Date(), forKey: "lastStreamUpload") }
-        return (sent, max(0, pending.count - sent - skipped))
+        return (sent, max(0, pending.count - sent - skipped) + fresh.count, waitS)
     }
 
     // MARK: - Bygg payload för ett pass

@@ -242,15 +242,25 @@ actor SyncEngine {
             BgLog.add("\(reason): inga pass hittades (Hälsa låst?)")
         }
         var r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
-        if r.remaining < 0 {
-            // En annan väckning laddar redan upp – vänta på den (max ~15 s) och kontrollera sedan att inget återstår.
-            BgLog.add("\(reason): serier – väntar på pågående uppladdning")
-            for _ in 0..<30 where streamsRunning && !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 500_000_000)
+        var sent = r.sent
+        for _ in 0..<4 where !Task.isCancelled {
+            if r.remaining < 0 {
+                // En annan väckning laddar redan upp – vänta på den (max ~15 s) och kontrollera sedan att inget återstår.
+                BgLog.add("\(reason): serier – väntar på pågående uppladdning")
+                for _ in 0..<30 where streamsRunning && !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                }
+            } else if r.waitS > 0 {
+                // Passet sparades nyss: väckningen kommer inom några sekunder efter passets slut, före 15-sekundersgränsen.
+                BgLog.add("\(reason): serier – passet är för färskt, väntar \(Int(r.waitS.rounded(.up))) s")
+                try? await Task.sleep(nanoseconds: UInt64(r.waitS * 1_000_000_000))
+            } else {
+                break
             }
             r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
+            sent += r.sent
         }
-        BgLog.add(r.remaining < 0 ? "\(reason): serier – annan uppladdning pågår fortfarande" : "\(reason): serier \(r.sent) uppladdade, \(r.remaining) kvar")
+        BgLog.add(r.remaining < 0 ? "\(reason): serier – annan uppladdning pågår fortfarande" : "\(reason): serier \(sent) uppladdade, \(r.remaining) kvar")
     }
 
     private func post(_ payload: Payload, to url: URL, token: String) async throws -> SyncResult {
