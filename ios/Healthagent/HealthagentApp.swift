@@ -28,6 +28,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         BackgroundSync.registerTasks()
         BgLog.add("start: \(application.applicationState == .background ? "i bakgrunden (väckt av iOS)" : "i förgrunden")")
         BackgroundSync.startObservers()
+        // Hälsa går inte att läsa medan telefonen är låst. Blev passdetaljer kvar försöker vi igen vid upplåsning.
+        NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main) { _ in
+            guard UserDefaults.standard.bool(forKey: "streamsPending") else { return }
+            BgLog.add("unlocked: passdetaljer återstår, försöker igen")
+            Task {
+                let bg = await BackgroundSync.beginBackgroundTime("unlocked")
+                await SyncEngine.shared.syncWorkoutsNow(reason: "unlocked")
+                await BackgroundSync.endBackgroundTime(bg)
+            }
+        }
         return true
     }
 }
@@ -109,6 +119,9 @@ enum BackgroundSync {
                     // Be iOS om bakgrundstid så att appen inte fryses mitt i uppladdningen.
                     let bg = await BackgroundSync.beginBackgroundTime(reason)
                     defer { Task { await BackgroundSync.endBackgroundTime(bg) } }
+                    if await MainActor.run(body: { !UIApplication.shared.isProtectedDataAvailable }) {
+                        BgLog.add("\(reason): telefonen är låst")
+                    }
                     // Max ~25 s: iOS stryper bakgrundsleveransen om appen inte svarar i tid.
                     await withTaskGroup(of: Void.self) { group in
                         group.addTask { await SyncEngine.shared.syncWorkoutsNow(reason: reason) }

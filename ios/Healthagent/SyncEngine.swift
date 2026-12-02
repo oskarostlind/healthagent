@@ -243,7 +243,7 @@ actor SyncEngine {
         }
         var r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
         var sent = r.sent
-        for _ in 0..<4 where !Task.isCancelled {
+        for _ in 0..<6 where !Task.isCancelled {
             if r.remaining < 0 {
                 // En annan väckning laddar redan upp – vänta på den (max ~15 s) och kontrollera sedan att inget återstår.
                 BgLog.add("\(reason): serier – väntar på pågående uppladdning")
@@ -254,12 +254,18 @@ actor SyncEngine {
                 // Passet sparades nyss: väckningen kommer inom några sekunder efter passets slut, före 15-sekundersgränsen.
                 BgLog.add("\(reason): serier – passet är för färskt, väntar \(Int(r.waitS.rounded(.up))) s")
                 try? await Task.sleep(nanoseconds: UInt64(r.waitS * 1_000_000_000))
+            } else if r.sent == 0 && r.remaining > 0 {
+                // Inget gick upp fast något återstår (Hälsa eller servern svarade inte) – försök igen strax.
+                BgLog.add("\(reason): serier – försöker igen om 3 s")
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
             } else {
                 break
             }
             r = await uploadPendingStreams(max: 2, since: start, trigger: reason)
             sent += r.sent
         }
+        // Återstår något försöker appen igen när telefonen låses upp (se AppDelegate).
+        UserDefaults.standard.set(r.remaining != 0, forKey: "streamsPending")
         BgLog.add(r.remaining < 0 ? "\(reason): serier – annan uppladdning pågår fortfarande" : "\(reason): serier \(sent) uppladdade, \(r.remaining) kvar")
     }
 

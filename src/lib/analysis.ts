@@ -2,12 +2,13 @@
  * Analys av ett träningspass från rådata (HealthKit-serier). Rena funktioner utan databas, så att de kan testas lokalt.
  *
  * Alla tider i serierna är sekunder från passets start. Allt räknas om till ett 1 Hz-rutnät:
- *  - distans: från GPS-rutten om den finns (utomhus), annars från klockans distanssampel (inomhus/löpband)
+ *  - distans: från klockans distanssampel, annars GPS-rutten. Avviker samplen från passets totaldistans (t.ex. löpband
+ *    via GymKit, där totalen kommer från bandet) kalibreras de mot Träning-appens automatiska km-/mile-delar och totalen
  *  - puls, effekt, kadens, höjd: interpolerade/hållna värden per sekund
  * Ur rutnätet beräknas km-tider, varv, zoner, pulsdrift och best efforts.
  */
 
-export const ANALYSIS_VERSION = 4;
+export const ANALYSIS_VERSION = 5;
 
 export type Series = { t: number[]; v: number[] };
 export type IntervalSeries = { t0: number[]; t1: number[]; v: number[] };
@@ -148,6 +149,8 @@ export type Grid = {
   /** Kostnadsfaktor för lutningen per sekund (1 = plant); GAP-distans = distans × faktor. */
   gapFactor: number[];
   distanceSource: "route" | "samples" | "none";
+  /** Sätts när distanssamplen justerats mot passets totaldistans: via automatiska km-/mile-delar eller jämn skalning. */
+  distanceCalibration: "auto_splits" | "total" | null;
 };
 
 /**
@@ -233,6 +236,103 @@ function sampleDistance(s: IntervalSeries): { t: number[]; d: number[] } | null 
   return { t, d };
 }
 
+// ---------- kalibrering mot passets totaldistans ----------
+
+const MILE = 1609.344;
+
+/**
+ * Träning-appen lägger automatiskt in en kedja segment per km och en per mile (varje segment börjar där det förra slutar,
+ * det sista är den ofullständiga resten). En kedja räknas som automatisk om antalet hela delar stämmer med totaldistansen.
+ * Returnerar ankarpunkter (tid → distans) och vilka segment som är automatiska.
+ */
+export function autoSplits(events: WEvent[] | undefined, totalM: number | null | undefined): { anchors: { t: number; d: number }[]; auto: Set<WEvent> } {
+  const auto = new Set<WEvent>();
+  const anchors: { t: number; d: number }[] = [];
+  if (!events || !totalM || !(totalM > 0)) return { anchors, auto };
+  const segs = events.filter((e) => e.type === "segment" && e.t1 > e.t0).sort((a, b) => a.t0 - b.t0 || a.t1 - b.t1);
+  const chains: WEvent[][] = [];
+  for (const e of segs) {
+    const c = chains.find((ch) => Math.abs(ch[ch.length - 1].t1 - e.t0) <= 0.6);
+    if (c) c.push(e);
+    else if (e.t0 <= 1) chains.push([e]);
+  }
+  const tol = 30;
+  for (const ch of chains) {
+    const full = ch.length - 1;
+    for (const unit of [1000, MILE]) {
+      if (full * unit <= totalM + tol && totalM < (full + 1) * unit + tol) {
+        for (const e of ch) auto.add(e);
+        for (let i = 0; i < full; i++) anchors.push({ t: ch[i].t1, d: (i + 1) * unit });
+        break;
+      }
+    }
+  }
+  anchors.sort((a, b) => a.t - b.t);
+  // Ankarna måste vara strängt växande i både tid och distans, annars litar vi inte på dem.
+  for (let i = 1; i < anchors.length; i++) {
+    if (anchors[i].t <= anchors[i - 1].t || anchors[i].d <= anchors[i - 1].d) return { anchors: [], auto };
+  }
+  return { anchors, auto };
+}
+
+/**
+ * Justerar kumulativ distans (1 Hz) så att den slutar på passets totaldistans när samplen avviker mer än 2 %.
+ * Mellan ankarpunkterna behålls samplens form (fartvariationen), bara nivån skalas.
+ */
+function calibrateDistance(dist: number[], paused: boolean[], events: WEvent[] | undefined, totalM: number | null | undefined, durationS: number, indoor: boolean): { dist: number[]; method: "auto_splits" | "total" } | null {
+  const n = dist.length;
+  const raw = dist[n - 1];
+  if (!totalM || !(totalM > 0) || !(raw > 0)) return null;
+  const ratio = totalM / raw;
+  if (Math.abs(ratio - 1) <= 0.02 || ratio < 0.33 || ratio > 3) return null;
+  const end = Math.min(n - 1, durationS);
+  // Luckor i samplen (klockan registrerar ingen rörelse, t.ex. händerna på löpbandets räcke medan bandet rullar):
+  // håll farten från sekunderna före luckan, så att sträckan hamnar där den faktiskt gick. Bara inomhus – ute är en lucka ett stopp.
+  const inc = new Array<number>(n).fill(0);
+  for (let s = 1; s < n; s++) inc[s] = dist[s] - dist[s - 1];
+  for (let s = 6; indoor && s < n && s <= end; ) {
+    if (inc[s] > 1e-9 || paused[s]) {
+      s++;
+      continue;
+    }
+    let e = s;
+    while (e + 1 < n && e + 1 <= end && inc[e + 1] <= 1e-9 && !paused[e + 1]) e++;
+    if (e - s + 1 >= 3) {
+      let before = 0;
+      for (let k = s - 5; k < s; k++) before += inc[k];
+      for (let k = s; k <= e; k++) inc[k] = before / 5;
+    }
+    s = e + 1;
+  }
+  dist = [dist[0]];
+  for (let s = 1; s < n; s++) dist.push(dist[s - 1] + inc[s]);
+  const rawAt = (t: number) => {
+    if (t <= 0) return dist[0];
+    if (t >= n - 1) return dist[n - 1];
+    const i = Math.floor(t);
+    return dist[i] + (dist[i + 1] - dist[i]) * (t - i);
+  };
+  const inner = autoSplits(events, totalM).anchors.filter((a) => a.t > 1 && a.t < end - 1 && a.d < totalM);
+  const pts = [{ t: 0, d: 0 }, ...inner, { t: end, d: totalM }];
+  const out = new Array<number>(n).fill(0);
+  let k = 0;
+  for (let s = 0; s < n; s++) {
+    while (k < pts.length - 2 && s > pts[k + 1].t) k++;
+    const a = pts[k];
+    const b = pts[k + 1];
+    if (s >= b.t) {
+      out[s] = b.d;
+      continue;
+    }
+    const ra = rawAt(a.t);
+    const rb = rawAt(b.t);
+    const f = rb > ra ? (dist[s] - ra) / (rb - ra) : (s - a.t) / (b.t - a.t);
+    out[s] = a.d + Math.max(0, Math.min(1, f)) * (b.d - a.d);
+  }
+  for (let s = 1; s < n; s++) if (out[s] < out[s - 1]) out[s] = out[s - 1];
+  return { dist: out, method: inner.length ? "auto_splits" : "total" };
+}
+
 /** Takt (per sekund) från intervallsampel, t.ex. steg → steg/min. */
 function rateGrid(s: IntervalSeries | undefined, n: number, perSeconds: number): (number | null)[] {
   const out: (number | null)[] = new Array(n).fill(null);
@@ -283,6 +383,15 @@ export function buildGrid(st: Streams, meta: WorkoutMeta): Grid {
     });
     if (!firstSeen) dist = new Array(n).fill(0);
   }
+  // Löpband via GymKit m.m.: passets totaldistans kommer från bandet, medan samplen är klockans egen uppskattning.
+  let calibration: Grid["distanceCalibration"] = null;
+  if (src === "samples") {
+    const c = calibrateDistance(dist, paused, st.events, meta.distanceM, meta.durationS, meta.indoor === true);
+    if (c) {
+      dist = c.dist;
+      calibration = c.method;
+    }
+  }
 
   const hr = interp1Hz(st.hr?.t ?? [], st.hr?.v ?? [], n, 60, 5);
   const power = interp1Hz(st.power?.t ?? [], st.power?.v ?? [], n, 30, 5);
@@ -305,7 +414,7 @@ export function buildGrid(st: Streams, meta: WorkoutMeta): Grid {
   }
 
   const gapFactor = gapFactors(dist, alt, n);
-  return { n, dist, hr, power, cadence, alt, lat, lon, stride, gct, vo, moving, paused, gapFactor, distanceSource: src };
+  return { n, dist, hr, power, cadence, alt, lat, lon, stride, gct, vo, moving, paused, gapFactor, distanceSource: src, distanceCalibration: calibration };
 }
 
 // ---------- statistik över ett intervall ----------
@@ -448,7 +557,7 @@ export function splits(g: Grid, paced: boolean, unit = 1000): Part[] {
   return out;
 }
 
-export function laps(st: Streams, g: Grid, paced: boolean): { source: string; parts: Part[] } | null {
+export function laps(st: Streams, g: Grid, paced: boolean, totalM?: number | null): { source: string; parts: Part[] } | null {
   // 1) Aktiviteter (intervallpass i Träning-appen, multisport)
   if (st.activities && st.activities.length > 1) {
     return {
@@ -456,14 +565,24 @@ export function laps(st: Streams, g: Grid, paced: boolean): { source: string; pa
       parts: st.activities.map((a, i) => part(g, `${i + 1}: ${a.type}`, a.t0, Math.min(a.t1, g.n - 1), paced)),
     };
   }
-  // 2) Segment-händelser. Träning-appen lägger automatiskt in km- och mile-delar som överlappande segment –
-  //    de är inga varv (km-tiderna räknas ändå ut separat). Bara icke-överlappande segment räknas som varv.
-  const segs = (st.events ?? []).filter((e) => e.type === "segment" && e.t1 > e.t0).sort((a, b) => a.t0 - b.t0);
+  // 2) Markeringar: "Markera segment" på klockan (dubbeltryck) sparas som marker-händelser. Segmenten i Träning-appen
+  //    är sträckorna mellan markeringarna.
+  const marks = [...new Set((st.events ?? []).filter((e) => e.type === "marker").map((e) => Math.round(e.t0 * 10) / 10))]
+    .filter((t) => t > 1 && t < g.n - 2)
+    .sort((a, b) => a - b);
+  if (marks.length) {
+    const b = [0, ...marks, g.n - 1];
+    return { source: "markers", parts: b.slice(1).map((t, i) => part(g, `segment ${i + 1}`, b[i], t, paced)) };
+  }
+  // 3) Segment-händelser. Träning-appen lägger automatiskt in km- och mile-delar som överlappande segment –
+  //    de är inga varv (km-tiderna räknas ändå ut separat) och sorteras bort. Övriga räknas som varv om de inte överlappar.
+  const { auto } = autoSplits(st.events, totalM ?? g.dist[g.n - 1]);
+  const segs = (st.events ?? []).filter((e) => e.type === "segment" && e.t1 > e.t0 && !auto.has(e)).sort((a, b) => a.t0 - b.t0);
   const overlapping = segs.some((e, i) => i > 0 && e.t0 < segs[i - 1].t1 - 1);
   if (segs.length && !overlapping) {
     return { source: "segment_events", parts: segs.map((e, i) => part(g, `segment ${i + 1}`, e.t0, Math.min(e.t1, g.n - 1), paced)) };
   }
-  // 3) Varv-händelser (lap = ett varv mellan två tryck)
+  // 4) Varv-händelser (lap = ett varv mellan två tryck)
   const lapEv = (st.events ?? []).filter((e) => e.type === "lap");
   if (lapEv.length) {
     const ivs = lapEv.every((e) => e.t1 > e.t0)
@@ -574,7 +693,7 @@ export function analyze(st: Streams, meta: WorkoutMeta, zoneBounds: number[] = D
   const el = elevation(g.alt, 0, g.n);
   const hrVals = st.hr?.v ?? [];
   const efforts = paced ? bestEfforts(g) : [];
-  const lp = laps(st, g, paced);
+  const lp = laps(st, g, paced, meta.distanceM);
   const pausesList = pauseIntervals(st.events, meta.durationS);
   let eq = 0;
   for (let i = 1; i < g.n; i++) if (g.moving[i]) eq += (g.dist[i] - g.dist[i - 1]) * g.gapFactor[i];
@@ -594,6 +713,7 @@ export function analyze(st: Streams, meta: WorkoutMeta, zoneBounds: number[] = D
     summary: {
       distance_m: r0(total),
       distance_source: g.distanceSource,
+      distance_calibration: g.distanceCalibration,
       apple_distance_m: r0(meta.distanceM ?? null),
       elapsed_time_s: r0(meta.durationS),
       elapsed_time: fmtDuration(meta.durationS),
