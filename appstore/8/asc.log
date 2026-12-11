@@ -1,0 +1,22 @@
+[asc] app 6828576345 (Healthagent), primärt språk sv
+[asc] OK   innehållsrättigheter
+[asc] FEL  kategori: 409 [{"id": "3d483c83-e0a9-41f5-8724-4f60d7a59202", "status": "409", "code": "ENTITY_ERROR.RELATIONSHIP.INVALID_STATE", "title": "A relationship value is not acceptable for the current resource state.", "source": {"pointer": "/data/relationships/primaryCategory"}}]
+[asc] FEL  namn/underrubrik/integritetspolicy: 409 [{"id": "982dcd29-767b-4f88-9783-bd9bc623f2eb", "status": "409", "code": "ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_STATE", "title": "There is a problem with the request entity", "detail": "The field 'name' can not be modified in the current state.", "source": {"pointer": "/data/attributes/name"}}, {"id": "069446e1-5bb7-45a8-b102-aeb636a74f8c", "status": "409", "code": "ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_STATE", "title": "There is a problem with the request entity", "detail": "The field 'subtitle' can not be modified in the current state.", "source": {"pointer": "/data/attributes/subtitle"}}, {"id": "1d649403-4f9d-4611-94b0-80de469ab83e", "status": "409", "code": "ENTITY_ERROR.ATTRIBUTE.INV
+[asc] OK   skapa version 1.2.1
+[asc] version 1.2.1 (PREPARE_FOR_SUBMISSION)
+[asc] OK   copyright/release
+[asc] OK   beskrivning/nyckelord/URL:er
+[asc] OK   granskningskontakt/anteckningar
+[asc] OK   build 25 kopplad
+[asc] OK   pris redan satt
+[asc] OK   reservera 01-onboarding.png
+[asc] OK   ladda upp 01-onboarding.png
+[asc] OK   reservera 02-main.png
+[asc] OK   ladda upp 02-main.png
+[asc] OK   reservera 03-chatgpt.png
+[asc] OK   ladda upp 03-chatgpt.png
+[asc] OK   reservera 04-prompts.png
+[asc] OK   ladda upp 04-prompts.png
+[asc] OK   CHN redan borttagen
+[asc] skickar INTE in – problem: kategori, namn/underrubrik/integritetspolicy
+[asc] klart – problem: kategori, namn/underrubrik/integritetspolicy

@@ -1,0 +1,598 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild build -project Healthagent.xcodeproj -scheme Healthagent -configuration Release -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /Users/runner/work/_temp/dd CODE_SIGNING_ALLOWED=NO "HA_SERVER_URL=https://healthagent-oskar-ostlinds-projects.vercel.app"
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    HA_SERVER_URL = https://healthagent-oskar-ostlinds-projects.vercel.app
+    SDKROOT = iphonesimulator26.2
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'Healthagent' in project 'Healthagent' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/healthagent/healthagent/ios/Healthagent/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: a1a9c1774f69490a25c60d8cff856205
+Build description path: /Users/runner/work/_temp/dd/Build/Intermediates.noindex/XCBuildData/a1a9c1774f69490a25c60d8cff856205.xcbuilddata
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Products
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -o /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent-59498d799bb445faae7c16f7d28e03f5-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent-59498d799bb445faae7c16f7d28e03f5-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator
+    cd /Users/runner/work/healthagent/healthagent/ios/Healthagent.xcodeproj
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_const_extract_protocols.json (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftConstValuesFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.LinkFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-OutputFileMap.json (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_const_extract_protocols.json (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftConstValuesFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.LinkFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-OutputFileMap.json (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.hmap (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.hmap
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.DependencyStaticMetadataFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.DependencyMetadataFileList (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-non-framework-target-headers.hmap (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-non-framework-target-headers.hmap
+
+MkDir /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /bin/mkdir -p /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app
+
+MkDir /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/thinned (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /bin/mkdir -p /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/thinned
+
+MkDir /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/unthinned (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /bin/mkdir -p /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/unthinned
+
+GenerateAssetSymbols /Users/runner/work/healthagent/healthagent/ios/Healthagent/Assets.xcassets (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool /Users/runner/work/healthagent/healthagent/ios/Healthagent/Assets.xcassets --compile /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region sv --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator --bundle-identifier se.oskarostlind.healthagent --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app /Users/runner/work/healthagent/healthagent/ios/Healthagent/Assets.xcassets (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/actool /Users/runner/work/healthagent/healthagent/ios/Healthagent/Assets.xcassets --compile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region sv --target-device iphone --minimum-deployment-target 17.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver Healthagent normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-SwiftDriver -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Healthagent -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-Swift.h -working-directory /Users/runner/work/healthagent/healthagent/ios -no-emit-module-separately-wmo
+
+SwiftDriver Healthagent normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-SwiftDriver -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Healthagent -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-Swift.h -working-directory /Users/runner/work/healthagent/healthagent/ios -no-emit-module-separately-wmo
+
+SwiftDriver\ Compilation Healthagent normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Healthagent -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-Swift.h -working-directory /Users/runner/work/healthagent/healthagent/ios -no-emit-module-separately-wmo
+
+SwiftDriver\ Compilation Healthagent normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Healthagent -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-Swift.h -working-directory /Users/runner/work/healthagent/healthagent/ios -no-emit-module-separately-wmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_SwiftConcurrencyShims-F44DUETOCYQUGOOHU81C3RI4D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_float-CC6Y8EUS6DM4DD9IAFYQFD9VS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/DeveloperToolsSupport-9PE3OOPQXXL814F7EYBS6W4AB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stddef-2Z8ZAIT7AJRRJX3DUZYEKV4YV.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_AvailabilityInternal-BKHRN3M77UBH7YS15LK70R42T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftShims-44M2BQ1LLJFPBP1J66AR1YBXA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdarg-84ATVUWFBC9Y4PLQZ2GP74MCX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdbool-2IEK0MSD5SVPRBY1FU322NGGK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrcheck-EK0UBC5AJXW898CY1P1FTSJ8O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_AvailabilityInternal-UG18V5Z9FMIZAUOXKP92IGKK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_float-APSDEV1AX410FN6IJWV2S815C.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdbool-ETI98EEZ4WGFYCYQ44W3U4VU7.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_SwiftConcurrencyShims-97TJKE8YE9NFYDQESKVHUAQ9K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation1-BW3S9XJ2HHEXT9VKHQ2SPZHZD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/DeveloperToolsSupport-3BB5IN4YLYGIM12085YK1IRYJ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrcheck-DX98UD232HQGIH78OVY3SAEQ1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrauth-DXGTRUZDCM82GYALCJM61A6EY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation1-BW3JA82S2MO8J3C98KPKSJLIN.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdarg-3DHTR8X449U8Q1PYTB7OY5873.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_limits-2KGPOJXPLP0B60A0GIT3AJX9J.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftShims-8HPMCX4QP2P5QJOFBLVO30WND.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation2-5R9MUB91GP826CBGWJ0F5IDK3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_limits-CHCD4CX8HTFCWS57PUG2URDAL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrauth-7UPF2L60UQJ87YS1Q3T8COMBG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stddef-A7JICP20AKMJPSNYQACFIVXXC.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/sys_types-12TLNNWADYNQXM0F0XUU92FJB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_tgmath-1E4LVIGICPNUZDFFZCW2PF5S3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation2-9QO9W49RZJ9BBCCFEROQ72S8S.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdint-3K7NIXRL0ARU0L65I4VP7IJB4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation3-EHM9LSJHIA8OTST1S8NSW9BU4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdatomic-DE54C3HACBBBRPEQ1MRI92BP1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_tgmath-BAN21HCQCW35AUFWJNXE1Z4IU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/sys_types-BFCZ8FTMPNXGBRI3H8QEM1YTG.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_intrinsics-1P25U7WBB60N5XTUG0B9T7VSL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_inttypes-2KF6ROC1VDF24JUKAWP6PF02J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdint-CCZYQ3OAB8SK8FT1OJDXTJD51.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Darwin-251U8FGW1E1JYI5ZC2P0JRQ05.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdatomic-YNI31Q3ZD3MZOS7KAK2VKFYE.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/simd-5HENNM4UKQ04577B7MWYUZ3Y0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation3-9GTZP1OWU7D3EDSNP55CO1Z4L.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ObjectiveC-9VBGP9F71P85TV3XUWCPJ65R5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_inttypes-9AAUOXIPFTG9WML9FNMWJFTKA.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os_object-CP5ATBA4QXYILBYQE3A12ERU7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Darwin-3ASYPR83C0NNE8YEO9A6WXKWN.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os_workgroup-COXMOW16H93FIF4JY6I8HYLV2.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Spatial-D7Q0J6H1ZWMJO97HO6WNC9M5Z.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Dispatch-F3891GYQPWQYNQ83JIOM21MGH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/MachO-4I5BY4MQPD7Z1FVW34QYGVT6.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/XPC-5VWLPGKPCPJIIA2MTDOGAA5T0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_intrinsics-F0NEZ07UTU29OA77XJ1XU65H3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreFoundation-3RJ25WWJVM83JPSMQ51OHIZG7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ObjectiveC-BWQ8M8YCFT0329VT070B49QVY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Security-CMXZSNRS0SS0J73MB7PM8EZ6T.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreGraphics-2OZWNY4S93E4TQNFPWHL38AUT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os_object-89XC6TUCBVQAKURH9N8H87Q1S.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CFNetwork-2L7H2KPGILJ6LU5ZA121RJ5UO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/simd-8YHXVJ6TBPX0V9I0Q5WA9P9MN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os_workgroup-ATJ36JY0QDA2P8PCC5XX2DFIO.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ImageIO-B7OC5HND4Y3MUDUU938EE221L.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreText-96CGQWBQP56GC9CMWI6VLQWCL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Foundation-JL3NO5IVOBCB8WJZTH1EP7OK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Dispatch-37WDLUNQWV2CMXA7P2ZOIPT21.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Spatial-6KOIXCYLDN0G3AO98Q0WI58RW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/XPC-BWEQK51EB8MOCIVY3PBCHKOR7.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UniformTypeIdentifiers-2LEWW33OQ8LHBQ6RBE3CX2E8K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os-MNKRNB3D823ICUH8BTAAHHOR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/BackgroundTasks-F21UEE73LHONPTRMTM935YWBS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/DataDetection-C26S7NZ1SGJ2JP0A8IX1IBSV1.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Accessibility-43605AQ5V0TBBKHTES8B4F93U.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_LocationEssentials-YXBC3DE29TSBZ9FKKZL1YOSQ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Symbols-562O2C9AMOWQQAOL8IV5QADRR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/OpenGLES-D80WF065L2HCKIV4E0YG8P3SA.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreLocation-DEIO4JSM6SUNJHHQR73PIDBQ6.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/IOSurface-F4VF30LUNDQXAY1P2LFEOYK6A.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/LocalAuthentication-4GYAUYQTZZ5XYP5FZ0FDWO81W.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/FileProvider-BU9K2JBG8URGHBAN0OGFCJGQ9.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UIUtilities-EK6ZYZIE9CXLV244GZT027QOB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Metal-7XZC8053GYXQQOM5P43FS6LDL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreTransferable-33K1JGPAMHIEKP6NNJVWYU8T6.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/HealthKit-A2AEHWVALCX21GVS3P2FZF0KU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreData-CF16NPGB6V9S06MXYCNZQEHB0.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreVideo-7PSOEQ120QNCL3UQG7R1GTKI3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UserNotifications-BN9F1MW0761X1WEZZ1Q66EASE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreFoundation-EEIOZMX6ZP4BFGD3ZU2RIQVHA.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/QuartzCore-8FTW9OU2CQ6NMQ1T29UNBALIX.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreImage-7U1WYDF1FAJSHGZQBZSSYWTIN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CFNetwork-82UF0FNQEHNM2S8UCXHVD6SS4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUICore-D0OFW830MUIE58AEIXQ2N98HJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreGraphics-6G44G8OZSP506VE4TNC3PN9ME.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Security-7B2W8NHNP5983K6ME9TS43DXK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UIKit-6ME8BW9I3K6XRRADQ66BWV1ET.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Foundation-3AO37B8X3FH7S3CFFRTOMGNIP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreText-4PCMW1LV2MOU6ZWX3IMKOBSIY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreData-12ECDBBCB28TX59RADU1TYYOV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/IOSurface-CM91NBJXV7QLP5ESLKXOQMDFR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/DataDetection-CFCVAFOTLW0X51C54Q6M1DEB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUI-42O2WIAVWV0KQI63EEJHCBB9T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Metal-2PZN2WSV0G2VWYTK04LPOLP7I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ImageIO-CZKWWSWW5P7OM6HGQEKBYUA45.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Accessibility-1T4YHL3ZSS8803U9HYQZ3GP14.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/BackgroundTasks-E2KDH4HTU9MLS8OJ3LHWQREZE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UniformTypeIdentifiers-B9DC135KSOTBE3X16O3HARI1D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Symbols-LO6ISHB0KM6TP3V48EJ2VJ37.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/AuthenticationServices-D8NKS28K0W3AI790T7UQ1ZQQS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/HealthKit-73IKT5FY4HX4HDN5I7UI4G93B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/FileProvider-BZY94OL2M6D2J9PKQ12JRXP8I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UserNotifications-B1KKWUPY5YDEOTX0H6A1WYCLJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/LocalAuthentication-1BZK1NG1L271Y2QKIDGCOQKS1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_LocationEssentials-AAXT3B6ZRL86D66DNZGAFOHPY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/OSLog-F42MWTHRYFF1Z73GW55RBTLXE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreLocation-10ZVJWPYFYFPWBRZ13UX49E6R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UIUtilities-1RB390C5RNO2K1I8P6INBCVL5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/OpenGLES-13GQ76A2BFRKTUNI8ZWOVHK3N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreTransferable-9N7M4MF73A61DEIRDLVIPXMIV.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/MachO-18XJK20A0ZNBQWKTTOGDPU1XR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreVideo-F6B8GPW63EKT5ACMARVBLOG5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os-DEODNCFX64G1QZST6A2CKY6QX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreImage-F4LZIRMSDV17Y916O320WW31X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/QuartzCore-UP504FPW9F0BTXI34J0PHQRC.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/OSLog-7W7Q87X5X9GBV3MGV9XPXMPX2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUICore-3135R6K46VU2C18DVBJ4AE4CI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UIKit-APKE1H1EQMMYHLLY2PAE76R1L.pcm
+
+SwiftCompile normal x86_64 Compiling\ AppModel.swift,\ ContentView.swift,\ HealthagentApp.swift,\ Keychain.swift,\ OnboardingView.swift,\ SyncEngine.swift,\ WorkoutStreams.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/AppModel.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/ContentView.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/Keychain.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/OnboardingView.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/SyncEngine.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/WorkoutStreams.swift /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols.swift /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/XPC.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_DarwinFoundation2.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Combine.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/SwiftUICore.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CryptoKit.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/AuthenticationServices.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/UniformTypeIdentifiers.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_StringProcessing.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/System.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/FileProvider.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreTransferable.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreText.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreImage.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/DataDetection.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_Builtin_float.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Foundation.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/HealthKit.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Observation.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/QuartzCore.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/UIKit.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Darwin.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreFoundation.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Swift.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/LocalAuthentication.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreData.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_AuthenticationServices_SwiftUI.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Symbols.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_DarwinFoundation1.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/DeveloperToolsSupport.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/simd.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Accessibility.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/os.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreVideo.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Metal.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreGraphics.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreLocation.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/SwiftUI.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/OSLog.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Dispatch.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_Concurrency.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Spatial.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/ObjectiveC.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_DarwinFoundation3.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/dd/ModuleCache.noindex/MachO-18XJK20A0ZNBQWKTTOGDPU1XR.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_SwiftConcurrencyShims-97TJKE8YE9NFYDQESKVHUAQ9K.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Dispatch-F3891GYQPWQYNQ83JIOM21MGH.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreVideo-7PSOEQ120QNCL3UQG7R1GTKI3.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UniformTypeIdentifiers-2LEWW33OQ8LHBQ6RBE3CX2E8K.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation1-BW3JA82S2MO8J3C98KPKSJLIN.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/os_object-CP5ATBA4QXYILBYQE3A12ERU7.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_tgmath-1E4LVIGICPNUZDFFZCW2PF5S3.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/OpenGLES-D80WF065L2HCKIV4E0YG8P3SA.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/OSLog-7W7Q87X5X9GBV3MGV9XPXMPX2.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation3-EHM9LSJHIA8OTST1S8NSW9BU4.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Spatial-D7Q0J6H1ZWMJO97HO6WNC9M5Z.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Symbols-562O2C9AMOWQQAOL8IV5QADRR.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Darwin-251U8FGW1E1JYI5ZC2P0JRQ05.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdatomic-DE54C3HACBBBRPEQ1MRI92BP1.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/os-DEODNCFX64G1QZST6A2CKY6QX.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/BackgroundTasks-F21UEE73LHONPTRMTM935YWBS.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreFoundation-3RJ25WWJVM83JPSMQ51OHIZG7.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdint-3K7NIXRL0ARU0L65I4VP7IJB4.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Accessibility-43605AQ5V0TBBKHTES8B4F93U.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/AuthenticationServices-D8NKS28K0W3AI790T7UQ1ZQQS.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_inttypes-2KF6ROC1VDF24JUKAWP6PF02J.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_intrinsics-1P25U7WBB60N5XTUG0B9T7VSL.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_float-APSDEV1AX410FN6IJWV2S815C.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreImage-7U1WYDF1FAJSHGZQBZSSYWTIN.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UserNotifications-BN9F1MW0761X1WEZZ1Q66EASE.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ObjectiveC-9VBGP9F71P85TV3XUWCPJ65R5.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UIUtilities-EK6ZYZIE9CXLV244GZT027QOB.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_LocationEssentials-YXBC3DE29TSBZ9FKKZL1YOSQ.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/DataDetection-C26S7NZ1SGJ2JP0A8IX1IBSV1.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Security-CMXZSNRS0SS0J73MB7PM8EZ6T.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/QuartzCore-8FTW9OU2CQ6NMQ1T29UNBALIX.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUICore-D0OFW830MUIE58AEIXQ2N98HJ.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/LocalAuthentication-4GYAUYQTZZ5XYP5FZ0FDWO81W.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrauth-7UPF2L60UQJ87YS1Q3T8COMBG.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreData-CF16NPGB6V9S06MXYCNZQEHB0.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreText-96CGQWBQP56GC9CMWI6VLQWCL.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/FileProvider-BU9K2JBG8URGHBAN0OGFCJGQ9.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UIKit-6ME8BW9I3K6XRRADQ66BWV1ET.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_limits-CHCD4CX8HTFCWS57PUG2URDAL.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/HealthKit-A2AEHWVALCX21GVS3P2FZF0KU.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stddef-2Z8ZAIT7AJRRJX3DUZYEKV4YV.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ImageIO-B7OC5HND4Y3MUDUU938EE221L.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/sys_types-12TLNNWADYNQXM0F0XUU92FJB.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/os_workgroup-COXMOW16H93FIF4JY6I8HYLV2.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CFNetwork-2L7H2KPGILJ6LU5ZA121RJ5UO.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/simd-5HENNM4UKQ04577B7MWYUZ3Y0.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_AvailabilityInternal-BKHRN3M77UBH7YS15LK70R42T.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Foundation-JL3NO5IVOBCB8WJZTH1EP7OK.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrcheck-DX98UD232HQGIH78OVY3SAEQ1.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/XPC-5VWLPGKPCPJIIA2MTDOGAA5T0.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUI-42O2WIAVWV0KQI63EEJHCBB9T.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Metal-7XZC8053GYXQQOM5P43FS6LDL.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreLocation-DEIO4JSM6SUNJHHQR73PIDBQ6.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdarg-3DHTR8X449U8Q1PYTB7OY5873.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdbool-ETI98EEZ4WGFYCYQ44W3U4VU7.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreTransferable-33K1JGPAMHIEKP6NNJVWYU8T6.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/IOSurface-F4VF30LUNDQXAY1P2LFEOYK6A.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftShims-8HPMCX4QP2P5QJOFBLVO30WND.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation2-5R9MUB91GP826CBGWJ0F5IDK3.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/DeveloperToolsSupport-3BB5IN4YLYGIM12085YK1IRYJ.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreGraphics-2OZWNY4S93E4TQNFPWHL38AUT.pcm /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-dependencies-2.json (in target 'Healthagent' from project 'Healthagent')
+
+CompileSwift normal x86_64 (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:62:12: warning: 'id' mutated after capture by sendable closure
+        id = UIApplication.shared.beginBackgroundTask(withName: name) {
+           ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:61:13: note: variable defined here
+        var id = UIBackgroundTaskIdentifier.invalid
+            ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:62:71: note: variable captured by sendable closure
+        id = UIApplication.shared.beginBackgroundTask(withName: name) {
+                                                                      ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:64:52: note: capturing use
+            UIApplication.shared.endBackgroundTask(id)
+                                                   ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:61:13: note: variable defined here
+        var id = UIBackgroundTaskIdentifier.invalid
+            ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:62:71: note: variable captured by sendable closure
+        id = UIApplication.shared.beginBackgroundTask(withName: name) {
+                                                                      ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:64:52: note: capturing use
+            UIApplication.shared.endBackgroundTask(id)
+                                                   ^
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUI-EXOWY7GFOMKSS4Z3UV6BWGEBQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/dd/ModuleCache.noindex/AuthenticationServices-A569HWI6K34QD8N15KOJXH47Q.pcm
+
+SwiftCompile normal arm64 Compiling\ AppModel.swift,\ ContentView.swift,\ HealthagentApp.swift,\ Keychain.swift,\ OnboardingView.swift,\ SyncEngine.swift,\ WorkoutStreams.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/AppModel.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/ContentView.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/Keychain.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/OnboardingView.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/SyncEngine.swift /Users/runner/work/healthagent/healthagent/ios/Healthagent/WorkoutStreams.swift /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/GeneratedAssetSymbols.swift /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_DarwinFoundation3.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/LocalAuthentication.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/ObjectiveC.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_StringProcessing.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_AuthenticationServices_SwiftUI.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/QuartzCore.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreGraphics.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreFoundation.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/FileProvider.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/XPC.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreImage.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Combine.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreTransferable.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreData.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Accessibility.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/UIKit.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Metal.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/System.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreText.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Spatial.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CryptoKit.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Symbols.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Foundation.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/os.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/SwiftUI.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreVideo.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_DarwinFoundation1.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/simd.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/DataDetection.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/SwiftUICore.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/OSLog.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Dispatch.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/UniformTypeIdentifiers.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/CoreLocation.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/HealthKit.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/DeveloperToolsSupport.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/AuthenticationServices.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_Builtin_float.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_DarwinFoundation2.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Observation.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/_Concurrency.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Darwin.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator/prebuilt-modules/26.2/Swift.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/dd/ModuleCache.noindex/os_object-89XC6TUCBVQAKURH9N8H87Q1S.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/sys_types-BFCZ8FTMPNXGBRI3H8QEM1YTG.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UIKit-APKE1H1EQMMYHLLY2PAE76R1L.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreData-12ECDBBCB28TX59RADU1TYYOV.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Security-7B2W8NHNP5983K6ME9TS43DXK.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/simd-8YHXVJ6TBPX0V9I0Q5WA9P9MN.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_LocationEssentials-AAXT3B6ZRL86D66DNZGAFOHPY.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/MachO-4I5BY4MQPD7Z1FVW34QYGVT6.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/os-MNKRNB3D823ICUH8BTAAHHOR.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdint-CCZYQ3OAB8SK8FT1OJDXTJD51.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/XPC-BWEQK51EB8MOCIVY3PBCHKOR7.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreLocation-10ZVJWPYFYFPWBRZ13UX49E6R.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreFoundation-EEIOZMX6ZP4BFGD3ZU2RIQVHA.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/AuthenticationServices-A569HWI6K34QD8N15KOJXH47Q.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/FileProvider-BZY94OL2M6D2J9PKQ12JRXP8I.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrcheck-EK0UBC5AJXW898CY1P1FTSJ8O.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/OSLog-F42MWTHRYFF1Z73GW55RBTLXE.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_tgmath-BAN21HCQCW35AUFWJNXE1Z4IU.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UIUtilities-1RB390C5RNO2K1I8P6INBCVL5.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Darwin-3ASYPR83C0NNE8YEO9A6WXKWN.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/DeveloperToolsSupport-9PE3OOPQXXL814F7EYBS6W4AB.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Foundation-3AO37B8X3FH7S3CFFRTOMGNIP.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Metal-2PZN2WSV0G2VWYTK04LPOLP7I.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CFNetwork-82UF0FNQEHNM2S8UCXHVD6SS4.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Spatial-6KOIXCYLDN0G3AO98Q0WI58RW.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreVideo-F6B8GPW63EKT5ACMARVBLOG5.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/DataDetection-CFCVAFOTLW0X51C54Q6M1DEB.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation1-BW3S9XJ2HHEXT9VKHQ2SPZHZD.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Accessibility-1T4YHL3ZSS8803U9HYQZ3GP14.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdbool-2IEK0MSD5SVPRBY1FU322NGGK.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/BackgroundTasks-E2KDH4HTU9MLS8OJ3LHWQREZE.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUICore-3135R6K46VU2C18DVBJ4AE4CI.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/os_workgroup-ATJ36JY0QDA2P8PCC5XX2DFIO.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_AvailabilityInternal-UG18V5Z9FMIZAUOXKP92IGKK.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/OpenGLES-13GQ76A2BFRKTUNI8ZWOVHK3N.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/LocalAuthentication-1BZK1NG1L271Y2QKIDGCOQKS1.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation2-9QO9W49RZJ9BBCCFEROQ72S8S.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ObjectiveC-BWQ8M8YCFT0329VT070B49QVY.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_inttypes-9AAUOXIPFTG9WML9FNMWJFTKA.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_float-CC6Y8EUS6DM4DD9IAFYQFD9VS.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/IOSurface-CM91NBJXV7QLP5ESLKXOQMDFR.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdarg-84ATVUWFBC9Y4PLQZ2GP74MCX.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Symbols-LO6ISHB0KM6TP3V48EJ2VJ37.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UserNotifications-B1KKWUPY5YDEOTX0H6A1WYCLJ.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdatomic-YNI31Q3ZD3MZOS7KAK2VKFYE.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_limits-2KGPOJXPLP0B60A0GIT3AJX9J.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/UniformTypeIdentifiers-B9DC135KSOTBE3X16O3HARI1D.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_intrinsics-F0NEZ07UTU29OA77XJ1XU65H3.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftShims-44M2BQ1LLJFPBP1J66AR1YBXA.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrauth-DXGTRUZDCM82GYALCJM61A6EY.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/QuartzCore-UP504FPW9F0BTXI34J0PHQRC.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreGraphics-6G44G8OZSP506VE4TNC3PN9ME.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUI-EXOWY7GFOMKSS4Z3UV6BWGEBQ.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreText-4PCMW1LV2MOU6ZWX3IMKOBSIY.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation3-9GTZP1OWU7D3EDSNP55CO1Z4L.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_SwiftConcurrencyShims-F44DUETOCYQUGOOHU81C3RI4D.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/HealthKit-73IKT5FY4HX4HDN5I7UI4G93B.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stddef-A7JICP20AKMJPSNYQACFIVXXC.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/ImageIO-CZKWWSWW5P7OM6HGQEKBYUA45.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/Dispatch-37WDLUNQWV2CMXA7P2ZOIPT21.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreTransferable-9N7M4MF73A61DEIRDLVIPXMIV.pcm /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreImage-F4LZIRMSDV17Y916O320WW31X.pcm /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-dependencies-1.json (in target 'Healthagent' from project 'Healthagent')
+
+CompileSwift normal arm64 (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:62:12: warning: 'id' mutated after capture by sendable closure
+        id = UIApplication.shared.beginBackgroundTask(withName: name) {
+           ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:61:13: note: variable defined here
+        var id = UIBackgroundTaskIdentifier.invalid
+            ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:62:71: note: variable captured by sendable closure
+        id = UIApplication.shared.beginBackgroundTask(withName: name) {
+                                                                      ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:64:52: note: capturing use
+            UIApplication.shared.endBackgroundTask(id)
+                                                   ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:61:13: note: variable defined here
+        var id = UIBackgroundTaskIdentifier.invalid
+            ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:62:71: note: variable captured by sendable closure
+        id = UIApplication.shared.beginBackgroundTask(withName: name) {
+                                                                      ^
+/Users/runner/work/healthagent/healthagent/ios/Healthagent/HealthagentApp.swift:64:52: note: capturing use
+            UIApplication.shared.endBackgroundTask(id)
+                                                   ^
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AppModel.swift, ContentView.swift, HealthagentApp.swift, Keychain.swift, OnboardingView.swift, SyncEngine.swift, WorkoutStreams.swift, GeneratedAssetSymbols.swift (in target 'Healthagent' from project 'Healthagent')
+
+SwiftDriver\ Compilation\ Requirements Healthagent normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Healthagent -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-Swift.h -working-directory /Users/runner/work/healthagent/healthagent/ios -no-emit-module-separately-wmo
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftmodule (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftmodule /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftdoc (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftdoc /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.abi.json (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.abi.json /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftsourceinfo (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppModel.swift, ContentView.swift, HealthagentApp.swift, Keychain.swift, OnboardingView.swift, SyncEngine.swift, WorkoutStreams.swift, GeneratedAssetSymbols.swift (in target 'Healthagent' from project 'Healthagent')
+
+SwiftDriver\ Compilation\ Requirements Healthagent normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Healthagent -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-Swift.h -working-directory /Users/runner/work/healthagent/healthagent/ios -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/Healthagent-Swift.h /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-Swift.h /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-Swift.h (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-Swift.h -arch x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-Swift.h -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/DerivedSources/Healthagent-Swift.h
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftmodule (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftmodule /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftdoc (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftdoc /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.abi.json (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.abi.json /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftsourceinfo (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+Ld /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Binary/Healthagent normal x86_64 (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -Os -L/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -L/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -filelist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_lto.o -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.swiftmodule @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent-linker-args.resp -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Binary/Healthagent
+
+Ld /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Binary/Healthagent normal arm64 (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -Os -L/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -L/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator -filelist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_lto.o -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.swiftmodule @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent-linker-args.resp -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Binary/Healthagent
+
+CreateUniversalBinary /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Healthagent normal arm64\ x86_64 (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Binary/Healthagent /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Binary/Healthagent -output /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Healthagent
+
+LinkAssetCatalog /Users/runner/work/healthagent/healthagent/ios/Healthagent/Assets.xcassets (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-linkAssetCatalog --thinned /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app --plist-output /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Assets.car (in target 'Healthagent' from project 'Healthagent')
+note: Emplaced /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/AppIcon76x76@2x~ipad.png (in target 'Healthagent' from project 'Healthagent')
+note: Emplaced /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/AppIcon60x60@2x.png (in target 'Healthagent' from project 'Healthagent')
+
+ProcessInfoPlistFile /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Info.plist /Users/runner/work/healthagent/healthagent/ios/Healthagent/Info.plist (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-infoPlistUtility /Users/runner/work/healthagent/healthagent/ios/Healthagent/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/assetcatalog_generated_info.plist -o /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Info.plist
+
+CopySwiftLibs /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Healthagent --scan-folder /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Frameworks --scan-folder /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/PlugIns --scan-folder /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/SystemExtensions --scan-folder /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.swek2u/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.swek2u/Metal.xctoolchain --module-name Healthagent --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 17.0 --bundle-identifier se.oskarostlind.healthagent --output /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app --target-triple arm64-apple-ios17.0-simulator --target-triple x86_64-apple-ios17.0-simulator --binary-file /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Healthagent --dependency-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent_dependency_info.dat --dependency-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftFileList --source-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftFileList --metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/arm64/Healthagent.SwiftConstValuesFileList --swift-const-vals-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Objects-normal/x86_64/Healthagent.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-11 12:01:45.624 appintentsmetadataprocessor[2539:11050] Starting appintentsmetadataprocessor export
+2026-12-11 12:01:45.643 appintentsmetadataprocessor[2539:11050] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+GenerateDSYMFile /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app.dSYM /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Healthagent (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Healthagent -o /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app.dSYM
+
+AppIntentsSSUTraining (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Info.plist --temp-dir-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/ssu --bundle-id se.oskarostlind.healthagent --product-path /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app --extracted-metadata-path /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app/Metadata.appintents --metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Healthagent.build/Release-iphonesimulator/Healthagent.build/Healthagent.DependencyMetadataFileList --archive-ssu-assets
+2026-12-11 12:01:45.705 appintentsnltrainingprocessor[2542:11069] Parsing options for appintentsnltrainingprocessor
+2026-12-11 12:01:45.709 appintentsnltrainingprocessor[2542:11069] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app
+
+Validate /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    builtin-validationUtility /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app (in target 'Healthagent' from project 'Healthagent')
+    cd /Users/runner/work/healthagent/healthagent/ios
+    /usr/bin/touch -c /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/Healthagent.app
+
+** BUILD SUCCEEDED **
+
