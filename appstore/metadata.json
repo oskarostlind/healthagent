@@ -15,7 +15,7 @@
   "excludeTerritories": [
     "CHN"
   ],
-  "submitForReview": true,
+  "submitForReview": false,
   "review": {
     "contactFirstName": "Oskar",
     "contactLastName": "Östlind",

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "status | swap | release"
+        description: "status | swap | release | submit"
         required: true
         default: status
       version:

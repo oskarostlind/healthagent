@@ -5,6 +5,7 @@ Byter build på en App Store-version som ligger i granskning, via App Store Conn
   asc_swap_build.py status <version>            – visar läget (ändrar inget)
   asc_swap_build.py swap <version> <build>      – drar tillbaka granskningen, kopplar ny build, skickar in igen
   asc_swap_build.py release <version>           – släpper en godkänd version (Pending Developer Release)
+  asc_swap_build.py submit <version>            – skickar in en förberedd version till granskning
 
 Manuell release behålls (releaseType ändras inte).
 Miljö: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, BUNDLE_ID
@@ -130,6 +131,8 @@ if __name__ == "__main__":
         swap(vs, sys.argv[3])
     elif cmd == "release":
         release(vs)
+    elif cmd == "submit":
+        aid = app_id(); submit_for_review(aid, version(aid, vs)[0])
     else:
         sys.exit("okänt kommando")
     if problems:
