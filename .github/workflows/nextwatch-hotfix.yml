@@ -1,0 +1,23 @@
+# Engångs-hotfix för NextWatch (com.nextwatch.app) 2026-12-19, samma ASC-nyckel (team YB37882LDC).
+# Styrs av ci/nextwatch-hotfix.env på grenen claude/nextwatch-hotfix. Tas bort efteråt.
+name: NextWatch hotfix (ASC)
+on:
+  push:
+    branches: [claude/nextwatch-hotfix]
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kör
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUNDLE_ID: com.nextwatch.app
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          set -a; . ci/nextwatch-hotfix.env; set +a
+          mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/key.p8"
+          cd ci && ASC_KEY_PATH="$RUNNER_TEMP/keys/key.p8" python3 nextwatch_hotfix.py
