@@ -34,7 +34,7 @@ def prepare():
     if BUILD:
         bid = find_build(aid, VS, BUILD)
         st, body = api("PATCH", f"/v1/builds/{bid}", {"data": {"type": "builds", "id": bid, "attributes": {"usesNonExemptEncryption": False}}})
-        check("exportregler", st, body)
+        check("exportregler", st, body, ok=(200, 201, 204, 409))
         st, body = api("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": bid}})
         check(f"koppla build {BUILD}", st, body)
     return aid, vid
