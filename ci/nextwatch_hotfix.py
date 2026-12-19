@@ -31,12 +31,22 @@ def prepare():
         st2, b2 = api("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {
             "type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": text}}})
         check(f"nyheter {lang}", st2, b2)
-    if BUILD:
-        bid = find_build(aid, VS, BUILD)
+    build = BUILD
+    if build == "auto":  # senaste uppladdade build för versionen
+        import time
+        for _ in range(40):
+            st, b = api("GET", f"/v1/builds?filter[app]={aid}&filter[preReleaseVersion.version]={q(VS)}&sort=-uploadedDate&limit=1")
+            if b.get("data"):
+                build = b["data"][0]["attributes"]["version"]; log(f"senaste build för {VS}: {build}"); break
+            log(f"ingen build för {VS} än"); time.sleep(30)
+        else:
+            sys.exit(f"ingen build för {VS}")
+    if build:
+        bid = find_build(aid, VS, build)
         st, body = api("PATCH", f"/v1/builds/{bid}", {"data": {"type": "builds", "id": bid, "attributes": {"usesNonExemptEncryption": False}}})
         check("exportregler", st, body, ok=(200, 201, 204, 409))
         st, body = api("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": bid}})
-        check(f"koppla build {BUILD}", st, body)
+        check(f"koppla build {build}", st, body)
     return aid, vid
 
 if CMD == "status":
