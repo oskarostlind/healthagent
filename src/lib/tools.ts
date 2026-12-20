@@ -88,7 +88,7 @@ export const TOOLS: Tool[] = [
       const q = sql();
       const [last] = await q.query(`SELECT at, device, app_build, reason, metrics, workouts, nights FROM sync_log WHERE user_id = $1 ORDER BY at DESC LIMIT 1`, [uid]);
       const [span] = await q.query(`SELECT min(day) AS first_day, max(day) AS last_day, count(DISTINCT day) AS days FROM daily_metrics WHERE user_id = $1`, [uid]);
-      const [w] = await q.query(`SELECT count(*)::int AS workouts, max(start_at) AS latest_workout FROM workouts WHERE user_id = $1`, [uid]);
+      const [w] = await q.query(`SELECT count(*)::int AS workouts, max(start_at) AS latest_workout FROM workouts WHERE user_id = $1 AND merged_from IS NULL`, [uid]);
       const [s] = await q.query(`SELECT count(*)::int AS nights, max(night) AS latest_night FROM sleep_nights WHERE user_id = $1`, [uid]);
       const recent = await q.query(`SELECT at, reason, app_build, workouts FROM sync_log WHERE user_id = $1 ORDER BY at DESC LIMIT 8`, [uid]);
       const bg = await q.query(`SELECT entry FROM bg_events WHERE user_id = $1 ORDER BY id DESC LIMIT 20`, [uid]);
@@ -223,7 +223,7 @@ export const TOOLS: Tool[] = [
     name: "list_workouts",
     title: "Träningspass",
     description:
-      "Listar träningspass (från Apple Watch/Hälsa) med workout_id, typ, start, längd, distans, kalorier, snitt-/maxpuls, höjdmeter, effekt och tempo. Tider i lokal tid. has_streams = rådata finns, så get_workout_detail och get_workout_streams fungerar för passet.",
+      "Listar träningspass (från Apple Watch/Hälsa) med workout_id, typ, start, längd, distans, kalorier, snitt-/maxpuls, höjdmeter, effekt och tempo. Tider i lokal tid. has_streams = rådata finns, så get_workout_detail och get_workout_streams fungerar för passet. merged_parts = antal pass som användaren slagit ihop till detta i appen (t.ex. ett långpass som delats när löpbandet stängts av).",
     inputSchema: {
       type: "object",
       properties: {
@@ -243,7 +243,7 @@ export const TOOLS: Tool[] = [
                 CASE WHEN distance_m > 0 AND activity IN ('running','walking','hiking') THEN
                   to_char(make_interval(secs => duration_s / (distance_m/1000.0)), 'MI:SS') END AS pace_per_km,
                 CASE WHEN avg_speed_mps > 0 THEN round((avg_speed_mps*3.6)::numeric, 1) END AS avg_speed_kmh,
-                indoor, source,
+                indoor, source, cardinality(merged_from) AS merged_parts,
                 EXISTS (SELECT 1 FROM workout_streams s WHERE s.user_id = w.user_id AND s.workout_id = w.id) AS has_streams
            FROM workouts w
           WHERE user_id = $5 AND duplicate_of IS NULL AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2
@@ -252,7 +252,7 @@ export const TOOLS: Tool[] = [
         [from, to, activity, limit, uid]
       );
       const [d] = await sql().query(
-        `SELECT count(*)::int AS n FROM workouts WHERE user_id = $3 AND duplicate_of IS NOT NULL AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2`,
+        `SELECT count(*)::int AS n FROM workouts WHERE user_id = $3 AND duplicate_of IS NOT NULL AND merged_into IS NULL AND (start_at AT TIME ZONE '${TZ}')::date BETWEEN $1 AND $2`,
         [from, to, uid]
       );
       return {

@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const [u] = await q.query(`SELECT email, created_at, consented_at FROM users WHERE id = $1`, [userId]);
   const [c] = await q.query(
     `SELECT (SELECT count(DISTINCT day) FROM daily_metrics WHERE user_id = $1)::int AS days,
-            (SELECT count(*) FROM workouts WHERE user_id = $1)::int AS workouts,
+            (SELECT count(*) FROM workouts WHERE user_id = $1 AND merged_from IS NULL)::int AS workouts,
             (SELECT count(*) FROM sleep_nights WHERE user_id = $1)::int AS nights,
             (SELECT count(*) FROM oauth_tokens WHERE user_id = $1 AND kind = 'refresh' AND expires_at > now())::int AS connections`,
     [userId]

@@ -107,6 +107,9 @@ const SCHEMA = [
    )`,
   `CREATE INDEX IF NOT EXISTS workouts_user_start ON workouts (user_id, start_at)`,
   `ALTER TABLE workouts ADD COLUMN IF NOT EXISTS duplicate_of text`,
+  // Pass som slagits ihop i appen: delarna pekar på det sammanslagna passet, som listar sina delar.
+  `ALTER TABLE workouts ADD COLUMN IF NOT EXISTS merged_into text`,
+  `ALTER TABLE workouts ADD COLUMN IF NOT EXISTS merged_from text[]`,
   `CREATE TABLE IF NOT EXISTS sleep_nights (
      user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
      night date NOT NULL,

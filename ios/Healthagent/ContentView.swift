@@ -118,6 +118,16 @@ struct MainView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        WorkoutsView()
+                    } label: {
+                        Label("Träningspass", systemImage: "figure.run")
+                    }
+                } footer: {
+                    Text("Slå ihop pass som delats upp, t.ex. när löpbandet stängts av mitt i ett långpass.")
+                }
+
+                Section {
                     Picker("AI", selection: $assistant) {
                         Text("Claude").tag(Assistant.claude)
                         Text("ChatGPT").tag(Assistant.chatgpt)

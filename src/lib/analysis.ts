@@ -809,3 +809,98 @@ export function geoOf(st: Streams) {
   return { start_lat: r.lat[0], start_lon: r.lon[0], end_lat: r.lat[last], end_lon: r.lon[last], min_lat: minLat, max_lat: maxLat, min_lon: minLon, max_lon: maxLon };
 }
 
+
+// ---------- sammanslagning ----------
+
+/**
+ * Slår ihop serierna från flera pass (t.ex. ett långpass som delats för att löpbandet stängts av) till ett.
+ * Tiden är verklig förfluten tid från första passets start; glappet mellan passen blir en paus.
+ * Distansen tas från varje dels kalibrerade 1 Hz-rutnät (inte råa sampel), eftersom kalibreringen mot passets totaldistans
+ * och Apples automatiska km-delar bara fungerar per del. Delarnas automatiska km-segment tas bort.
+ */
+export function mergeStreams(parts: { streams: Streams; meta: WorkoutMeta }[]): { streams: Streams; meta: WorkoutMeta } {
+  const ps = [...parts].sort((a, b) => Date.parse(a.meta.start) - Date.parse(b.meta.start));
+  const T0 = Date.parse(ps[0].meta.start);
+  const out: Streams = { v: 1 };
+  const series = (k: "hr" | "speed" | "power" | "stride" | "gct" | "vo") => (out[k] ??= { t: [], v: [] });
+  const iseries = (k: "distance" | "steps") => (out[k] ??= { t0: [], t1: [], v: [] });
+  const events: WEvent[] = [];
+  const activities: WActivity[] = [];
+  const multiActivity = ps.some((p) => (p.streams.activities?.length ?? 0) > 1);
+  const routeKeys = (["alt", "spd", "hacc"] as const).filter((k) => ps.some((p) => p.streams.route?.[k]));
+  let prevEnd = 0;
+  let total = 0;
+  ps.forEach((p, i) => {
+    const st = p.streams;
+    let off = Math.round((Date.parse(p.meta.start) - T0) / 1000);
+    if (i > 0 && off < prevEnd) off = Math.ceil(prevEnd);
+    const g = buildGrid(st, p.meta);
+    if (g.distanceSource !== "none") {
+      const d = iseries("distance");
+      for (let s = 1; s < g.n; s++) {
+        const inc = g.dist[s] - g.dist[s - 1];
+        if (inc > 0) {
+          d.t0.push(off + s - 1);
+          d.t1.push(off + s);
+          d.v.push(Math.round(inc * 1e4) / 1e4);
+        }
+      }
+      total += g.dist[g.n - 1];
+    }
+    for (const k of ["hr", "speed", "power", "stride", "gct", "vo"] as const) {
+      const s = st[k];
+      if (!s?.t.length) continue;
+      const o = series(k);
+      for (let j = 0; j < s.t.length; j++) {
+        o.t.push(s.t[j] + off);
+        o.v.push(s.v[j]);
+      }
+    }
+    if (st.steps?.v.length) {
+      const o = iseries("steps");
+      for (let j = 0; j < st.steps.v.length; j++) {
+        o.t0.push(st.steps.t0[j] + off);
+        o.t1.push(st.steps.t1[j] + off);
+        o.v.push(st.steps.v[j]);
+      }
+    }
+    if (st.route?.t.length) {
+      const r = (out.route ??= { t: [], lat: [], lon: [] });
+      for (const k of routeKeys) r[k] ??= [];
+      for (let j = 0; j < st.route.t.length; j++) {
+        r.t.push(st.route.t[j] + off);
+        r.lat.push(st.route.lat[j]);
+        r.lon.push(st.route.lon[j]);
+        for (const k of routeKeys) r[k]!.push(st.route[k]?.[j] ?? null);
+      }
+    }
+    const { auto } = autoSplits(st.events, p.meta.distanceM ?? g.dist[g.n - 1]);
+    for (const e of st.events ?? []) if (!auto.has(e)) events.push({ type: e.type, t0: e.t0 + off, t1: e.t1 + off });
+    if (i > 0 && off > prevEnd) {
+      events.push({ type: "pause", t0: prevEnd, t1: prevEnd }, { type: "resume", t0: off, t1: off });
+    }
+    if (multiActivity) {
+      for (const a of st.activities ?? []) {
+        activities.push({
+          type: a.type,
+          t0: a.t0 + off,
+          t1: a.t1 + off,
+          ...(a.events ? { events: a.events.map((e) => ({ type: e.type, t0: e.t0 + off, t1: e.t1 + off })) } : {}),
+        });
+      }
+    }
+    prevEnd = off + p.meta.durationS;
+  });
+  if (events.length) out.events = events.sort((a, b) => a.t0 - b.t0);
+  if (activities.length) out.activities = activities;
+  const indoor = ps.every((p) => p.meta.indoor === true) ? true : ps.some((p) => p.meta.indoor === false) ? false : null;
+  const meta: WorkoutMeta = {
+    start: new Date(T0).toISOString(),
+    end: ps[ps.length - 1].meta.end,
+    activity: ps[0].meta.activity,
+    durationS: prevEnd,
+    distanceM: total > 0 ? total : null,
+    indoor,
+  };
+  return { streams: out, meta };
+}
