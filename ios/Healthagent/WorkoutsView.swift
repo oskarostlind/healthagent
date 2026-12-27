@@ -18,7 +18,7 @@ struct WorkoutItem: Decodable, Identifiable, Hashable {
 
 private struct WorkoutList: Decodable { let workouts: [WorkoutItem] }
 private struct MergeBody: Encodable { let ids: [String] }
-private struct MergeResult: Decodable { let id: String?; let streams: Bool? }
+private struct MergeResult: Decodable { let id: String?; let parts: [String]?; let streams: Bool? }
 
 extension AppModel {
     func fetchWorkouts() async throws -> [WorkoutItem] {
@@ -26,10 +26,10 @@ extension AppModel {
         return r.workouts
     }
 
-    /// Returnerar false om serierna för någon del saknas än (de läggs till vid nästa synk).
-    func mergeWorkouts(_ ids: [String]) async throws -> Bool {
+    /// Slår ihop på servern. Returnerar det nya passets id, delarna och om serierna finns för alla delar.
+    func mergeWorkouts(_ ids: [String]) async throws -> (id: String, parts: [String], streams: Bool) {
         let r: MergeResult = try await API.request("POST", "/api/workouts/merge", body: MergeBody(ids: ids))
-        return r.streams ?? false
+        return (r.id ?? "", r.parts ?? [], r.streams ?? false)
     }
 
     func unmergeWorkout(_ id: String) async throws {
@@ -91,7 +91,7 @@ struct WorkoutsView: View {
                 }
             } footer: {
                 if !items.isEmpty {
-                    Text("Tryck Välj och markera passen som hör ihop, t.ex. när löpbandet stängts av mitt i ett långpass. Passen räknas sedan som ett pass i statistik, träningsbelastning och analyser. Apple Hälsa påverkas inte.")
+                    Text("Tryck Välj och markera passen som hör ihop, t.ex. när löpbandet stängts av mitt i ett långpass. Passen räknas sedan som ett pass i statistik, träningsbelastning och analyser, och sparas som ett pass i Apple Hälsa så att t.ex. Strava får det. Klockans delpass ligger kvar i Hälsa.")
                 }
             }
         }
@@ -125,7 +125,7 @@ struct WorkoutsView: View {
             Button("Slå ihop") { Task { await merge() } }
             Button("Avbryt", role: .cancel) {}
         } message: {
-            Text("Passen räknas som ett pass i statistik, träningsbelastning och analyser. Datan i Apple Hälsa påverkas inte, och du kan dela upp passet igen.")
+            Text("Passen räknas som ett pass i statistik, träningsbelastning och analyser och sparas som ett nytt pass i Apple Hälsa. Klockans delpass ligger kvar i Hälsa och Strava. Du kan dela upp passet igen.")
         }
         .task { await load() }
         .refreshable { await load() }
@@ -139,37 +139,77 @@ struct WorkoutsView: View {
             items = try await model.fetchWorkouts()
         } catch {
             show(error)
+            return
+        }
+        await syncToHealth()
+    }
+
+    /// Ser till att ihopslagna pass i listan finns i Hälsa (även de som slogs ihop innan appen kunde skriva dit).
+    private func syncToHealth() async {
+        let merged = items.filter { $0.isMerged }
+        guard !merged.isEmpty else { return }
+        do {
+            try await HealthWriter.authorize()
+            var n = 0
+            for w in merged {
+                if try await HealthWriter.ensureWritten(mergedId: w.id, parts: w.mergedFrom ?? []) { n += 1 }
+            }
+            if n > 0 {
+                isError = false
+                message = n == 1 ? "Ett ihopslaget pass sparades i Hälsa." : "\(n) ihopslagna pass sparades i Hälsa."
+            }
+        } catch {
+            show(error)
         }
     }
 
     private func merge() async {
         busy = true
         defer { busy = false }
+        let oldMerged = items.filter { selection.contains($0.id) && $0.isMerged }.map(\.id)
+        let r: (id: String, parts: [String], streams: Bool)
         do {
-            let streams = try await model.mergeWorkouts(Array(selection))
-            isError = false
-            message = streams
-                ? "Passen är ihopslagna."
-                : "Passen är ihopslagna. Passdetaljer saknas för ett av passen och läggs till vid nästa synk."
-            selection.removeAll()
-            editMode = .inactive
-            await load()
+            r = try await model.mergeWorkouts(Array(selection))
         } catch {
             show(error)
+            return
         }
+        selection.removeAll()
+        editMode = .inactive
+        var text = r.streams
+            ? "Passen är ihopslagna."
+            : "Passen är ihopslagna. Passdetaljer saknas för ett av passen och läggs till vid nästa synk."
+        do {
+            try await HealthWriter.authorize()
+            for id in oldMerged where id != r.id { try await HealthWriter.remove(mergedId: id) }
+            try await HealthWriter.ensureWritten(mergedId: r.id, parts: r.parts)
+            text += " Det sparades i Hälsa som ett pass. Klockans delpass ligger kvar i Hälsa, så radera dem i Strava om de redan laddats upp där."
+            isError = false
+            message = text
+        } catch {
+            isError = true
+            message = text + " Men det kunde inte sparas i Hälsa: " + error.localizedDescription
+        }
+        await reload()
     }
 
     private func unmerge(_ w: WorkoutItem) async {
         busy = true
         defer { busy = false }
         do {
+            try? await HealthWriter.remove(mergedId: w.id)
             try await model.unmergeWorkout(w.id)
             isError = false
-            message = "Passet är uppdelat igen."
-            await load()
+            message = "Passet är uppdelat igen och borttaget ur Hälsa."
+            await reload()
         } catch {
             show(error)
         }
+    }
+
+    /// Laddar om listan utan att skriva till Hälsa igen (meddelandet ligger kvar).
+    private func reload() async {
+        if let list = try? await model.fetchWorkouts() { items = list }
     }
 
     private func show(_ error: Error) {

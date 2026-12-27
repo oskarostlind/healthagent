@@ -135,7 +135,7 @@ extension SyncEngine {
         }
 
         let now = Date()
-        let missing = workouts.filter { !done.contains($0.uuid.uuidString) }
+        let missing = workouts.filter { !done.contains($0.uuid.uuidString) && !HealthWriter.isOwnMerged($0) }
         // Pass yngre än 15 s väntar vi med (klockan för över mätpunkterna), men de räknas som kvar.
         let fresh = missing.filter { now.timeIntervalSince($0.endDate) <= StreamConfig.minAgeS }
         let youngestAge: Double? = fresh.map { now.timeIntervalSince($0.endDate) }.min()

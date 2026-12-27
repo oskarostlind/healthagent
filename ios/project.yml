@@ -9,7 +9,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: YB37882LDC
-    MARKETING_VERSION: "1.3.0"
+    MARKETING_VERSION: "1.4.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Healthagent:
@@ -30,7 +30,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSHealthShareUsageDescription: "Healthagent läser din hälso- och träningsdata och skickar den till din privata server så att Claude kan svara på frågor om den."
-        NSHealthUpdateUsageDescription: "Healthagent skriver aldrig till Hälsa."
+        NSHealthUpdateUsageDescription: "Healthagent sparar bara pass som du själv slår ihop i appen, så att de syns som ett pass i Hälsa och appar som Strava."
         UIBackgroundModes: [fetch, processing]
         BGTaskSchedulerPermittedIdentifiers: [se.oskarostlind.healthagent.refresh]
         HAServerURL: $(HA_SERVER_URL)

@@ -49,7 +49,8 @@ export default function Privacy() {
       <p style={muted}>
         Vi hämtar ingen plats utanför dina träningspass, inga journaler och ingen annan data utöver ovan. Vill du inte dela
         GPS-rutter kan du stänga av &quot;Träningsrutter&quot; för Healthagent i Hälsa-appen (Delning → Appar). Healthagent skriver
-        aldrig till Apple Hälsa.
+        bara till Apple Hälsa när du själv slår ihop träningspass i appen: då sparas det ihopslagna passet (tid, distans,
+        energi, puls och ev. rutt) som ett nytt pass. Det tas bort ur Hälsa om du delar upp passet igen.
       </p>
 
       <h2 style={h2}>Varför och med vilken rättslig grund</h2>

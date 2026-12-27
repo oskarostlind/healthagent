@@ -333,7 +333,8 @@ actor SyncEngine {
             predicates: [.workout(predicate)],
             sortDescriptors: [SortDescriptor(\.startDate, order: .forward)]
         )
-        let workouts = try await descriptor.result(for: store)
+        // Pass som Healthagent själv sparat (ihopslagna) finns redan på servern.
+        let workouts = try await descriptor.result(for: store).filter { !HealthWriter.isOwnMerged($0) }
         return workouts.map { w in
             func avg(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit) -> Double? {
                 w.statistics(for: HKQuantityType(id))?.averageQuantity()?.doubleValue(for: unit)
