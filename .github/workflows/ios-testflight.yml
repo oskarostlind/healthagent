@@ -32,7 +32,7 @@ env:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    runs-on: macos-15-intel  # arm64-maskinerna har haft kapacitetsbrist (jobben startade aldrig)
     timeout-minutes: 45
     env:
       BUILD_NUMBER: ${{ github.run_number }}
